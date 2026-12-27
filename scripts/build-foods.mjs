@@ -1,5 +1,5 @@
 /*
- * Makes the food and drink catalogue: src/library/foods.json
+ * Makes the food and drink catalogue: src/library/food-list.json
  *   data/sources/usda-sr28.tsv  USDA National Nutrient Database, release 28 (public domain)
  *   data/usda-picks.mjs         the halal filter and the naming rules
  *   data/dishes.mjs             home-cooked dishes, calculated from their ingredients
@@ -105,7 +105,7 @@ const RENAMES = [
   [/^Mountain yam, hawaii/i, 'Mountain yam'],
   [/^Cherimoya/, 'Cherimoya'],
   [/^Passion-fruit, granadilla, purple/, 'Passion fruit'],
-  [/^Winter squash, /, ''],
+  [/^Winter squash, (\w)(\w+)/, (_, a, b) => `${a.toUpperCase()}${b} squash`],
   [/^Summer squash, zucchini, includes skin/, 'Courgette (zucchini)'],
   [/^Balsam-pear \(bitter gourd\), pods/, 'Bitter gourd'],
   [/^Balsam-pear \(bitter gourd\), leafy tips/, 'Bitter gourd leaves'],
@@ -313,8 +313,18 @@ for (const f of foods) {
 }
 if (new Set(foods.map((f) => f.id)).size !== foods.length) throw new Error('Two foods share an id');
 
+// Fruit is normally eaten raw, so the word is only kept where it tells two entries apart.
+const used = new Set(foods.map((f) => f.name));
+for (const f of foods) {
+  const short = f.name.replace(/, raw( or frozen)?\b/, '');
+  if (f.category === 'Fruit' && short !== f.name && !used.has(short)) {
+    used.add(short);
+    f.name = short;
+  }
+}
+
 foods.sort((a, b) => a.name.localeCompare(b.name, 'en'));
-writeFileSync('src/library/foods.json', JSON.stringify(foods));
+writeFileSync('src/library/food-list.json', JSON.stringify(foods));
 
 const count = {};
 for (const f of foods) count[f.category] = (count[f.category] ?? 0) + 1;

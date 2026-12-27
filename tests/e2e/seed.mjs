@@ -40,21 +40,21 @@ export function sampleRecords(todayStr, days = 80) {
         date,
         addedAt: ++at,
         items: run
-          ? [{ exerciseId: 'x-running', name: 'Running', group: 'running', art: 'running-shoe', minutes: 25 + Math.round(rnd() * 20), distanceKm: 3 + Math.round(rnd() * 40) / 10, kcalEstimate: 300 }]
+          ? [{ exerciseId: 'act:running', name: 'Running', group: 'running', art: 'running-shoe', minutes: 25 + Math.round(rnd() * 20), distanceKm: 3 + Math.round(rnd() * 40) / 10, kcalEstimate: 300 }]
           : [
-              { exerciseId: 'x-walking', name: 'Walking', group: 'walking', art: 'running-shoe', minutes: 30, distanceKm: 2.6, kcalEstimate: 130 },
-              { exerciseId: 'Pushups', name: 'Push-ups', group: 'bodyweight', art: 'mat', minutes: 10, sets: [{ reps: 12 }, { reps: 10 }, { reps: 8 }] },
+              { exerciseId: 'act:walking', name: 'Walking', group: 'walking', art: 'running-shoe', minutes: 30, distanceKm: 2.6, kcalEstimate: 130 },
+              { exerciseId: 'ex:decline-push-up', name: 'Decline push-up', group: 'bodyweight', art: 'mat', minutes: 10, sets: [{ reps: 12 }, { reps: 10 }, { reps: 8 }] },
             ],
       });
     }
     if (rnd() < 0.75)
-      for (const [meal, name, art, kcal, protein, carbs, fat] of [
-        ['breakfast', 'Oats, cooked with water', 'bowl-with-spoon', 180, 6, 31, 3],
-        ['lunch', 'Lentil dal, home-cooked', 'curry-rice', 320, 17, 44, 8],
-        ['drink', 'Tea with milk', 'hot-beverage', 45, null, 6, 1],
+      for (const [meal, name, art, kcal, protein, carbs, fat, foodId] of [
+        ['breakfast', 'Oats, cooked with water', 'bowl-with-spoon', 180, 6, 31, 3, 'usda:08121'],
+        ['lunch', 'Dal tadka', 'curry-rice', 320, 17, 44, 8, 'dish:dal-tadka'],
+        ['drink', 'Karak tea', 'hot-beverage', 45, null, 6, 1, 'dish:karak-tea'],
       ])
         if (rnd() < 0.85)
-          add('foodLog', `foodLog:${i}:${meal}`, { date, meal, foodId: 'x', name, art, quantity: 1, unitLabel: 'serving', grams: 200, estimate: meal === 'lunch', addedAt: ++at, totals: { kcal, protein, carbs, fat, fibre: null, sugar: null, salt: null } });
+          add('foodLog', `foodLog:${i}:${meal}`, { date, meal, foodId, name, art, quantity: 1, unitLabel: 'serving', grams: 200, estimate: meal === 'lunch', addedAt: ++at, totals: { kcal, protein, carbs, fat, fibre: null, sugar: null, salt: null } });
   }
   add('profile', 'profile', { weightKg: 70, weekStart: 1 });
   return out;

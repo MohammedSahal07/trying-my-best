@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { KINDS, type Kind, type KindMap, type StoredRec, type Table, type Tables } from '@/core/types';
+import { clearDraft } from './draft';
 import { kv } from './kv';
 import { storage } from './storage';
 import { announce, listen } from './tabs';
@@ -188,6 +189,7 @@ export async function adoptAccount(userId: string) {
 export async function leaveAccount() {
   const { space } = useData.getState();
   await queue;
+  clearDraft();
   if (space !== LOCAL_SPACE) await storage.clear(space);
   await openSpace(LOCAL_SPACE);
 }
@@ -195,6 +197,7 @@ export async function leaveAccount() {
 export async function eraseCurrentSpace() {
   const { space } = useData.getState();
   await queue;
+  clearDraft();
   await storage.clear(space);
   await openSpace(space);
 }

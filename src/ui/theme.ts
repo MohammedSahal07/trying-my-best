@@ -57,6 +57,9 @@ export const statusColor = {
   none: '#E4E4E9',
 } as const;
 
+/** Checked for colour blindness as a group of three. Always shown with a written number. */
+export const macroColor = { protein: '#3C8DE8', carbs: '#E8A800', fat: '#B8216F' } as const;
+
 export const font = {
   light: 'ReadexPro_300Light',
   regular: 'ReadexPro_400Regular',

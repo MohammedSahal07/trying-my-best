@@ -7,7 +7,7 @@ import { PRAYERS, prayerName, salahDay, salahId, STATUSES, statusLabel } from '@
 import type { DateStr, PrayerId, SalahStatus } from '@/core/types';
 import { clearSalah, removeMistakenMiss, saveSalah, type QadaResult } from '@/data/actions';
 import { useTable } from '@/data/store';
-import { DayStrip } from '@/features/deen/DayStrip';
+import { DayStrip } from '@/ui/DayStrip';
 import { Button } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
 import { DayRing } from '@/ui/DayRing';

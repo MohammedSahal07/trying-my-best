@@ -3,13 +3,13 @@ import { StyleSheet, View } from 'react-native';
 import { addDays, formatDate, parts, relativeDay, startOfWeek, today, WEEKDAYS, weekday } from '@/core/dates';
 import type { DateStr } from '@/core/types';
 import { useWeekStart } from '@/data/actions';
-import { IconButton } from '@/ui/Button';
-import { DateSheet } from '@/ui/DatePicker';
-import { tick } from '@/ui/haptics';
-import { Icon } from '@/ui/Icon';
-import { T } from '@/ui/T';
-import { Tap } from '@/ui/Tap';
-import { color, radius } from '@/ui/theme';
+import { IconButton } from './Button';
+import { DateSheet } from './DatePicker';
+import { tick } from './haptics';
+import { Icon } from './Icon';
+import { T } from './T';
+import { Tap } from './Tap';
+import { color, radius } from './theme';
 
 /** One week at a time, for choosing which day to record. Tap the date for a full calendar. */
 export function DayStrip({

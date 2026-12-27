@@ -88,11 +88,20 @@ export type WorkoutItem = {
   sets?: WorkoutSet[];
   distanceKm?: number;
   effort?: Effort;
+  /** How hard the activity is, copied from the library so the entry does not depend on it later. */
+  met?: { light?: number; moderate?: number; vigorous?: number };
   /** Estimated calories, saved with the numbers used so that later edits to weight do not rewrite history. */
   kcalEstimate?: number;
 };
 
-export type WorkoutRec = { date: DateStr; items: WorkoutItem[]; notes?: string; addedAt: number };
+export type WorkoutRec = {
+  date: DateStr;
+  items: WorkoutItem[];
+  /** Time for the whole workout, when the user gave one. Otherwise the exercise times are added up. */
+  minutes?: number;
+  notes?: string;
+  addedAt: number;
+};
 
 export type CustomExerciseRec = {
   name: string;

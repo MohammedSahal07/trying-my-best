@@ -5,7 +5,8 @@ import { computeQada, previewPast, totalOutstanding, type QadaInputs } from '../
 import { nextSalah, salahId, summariseSalah, PRAYER_IDS } from '../src/core/salah';
 import { commitmentId, summariseCommitment } from '../src/core/streaks';
 import { perBucket, scaleNutrients, sumByDay, totalNutrients } from '../src/core/totals';
-import type { PrayerId, SalahStatus } from '../src/core/types';
+import type { FoodLogRec, PrayerId, SalahStatus, WorkoutItem, WorkoutRec } from '../src/core/types';
+import { rescaleLog, withEstimates, workoutMinutes, workoutTotals } from '../src/core/wellness';
 
 /** A tiny stand-in for the app: records answers with a clock that always moves forward. */
 class Book {
@@ -260,5 +261,48 @@ describe('calorie estimates', () => {
     expect(run).toBeGreaterThan(700);
     expect(run).toBeLessThan(780);
     expect(estimateCalories({ group: 'running', met: { moderate: 9 }, distanceKm: 100, minutes: 60, weightKg: 100 })).toBe(900);
+  });
+});
+
+describe('workouts and food', () => {
+  const item = (o: Partial<WorkoutItem>): WorkoutItem => ({ exerciseId: 'x', name: 'X', group: 'strength', art: 'dumbbell', ...o });
+  const rec = (o: Partial<WorkoutRec>): WorkoutRec => ({ date: '2026-03-01', items: [], addedAt: 1, ...o });
+
+  it('adds up workouts and keeps "nothing entered" apart from zero', () => {
+    const t = workoutTotals([
+      rec({ items: [item({ group: 'walking', minutes: 30, distanceKm: 2.5 }), item({ sets: [{ reps: 10 }, { reps: 8 }, {}] })] }),
+      rec({ items: [item({ group: 'running', distanceKm: 5 })] }),
+      rec({ date: '2026-03-02', minutes: 45, items: [item({ minutes: 20 })] }),
+    ]);
+    expect(t).toMatchObject({ sessions: 3, days: 2, exercises: 4 });
+    expect(t.minutes).toEqual({ total: 75, entries: 2 });
+    expect(t.sets.total).toBe(3);
+    expect(t.reps.total).toBe(18);
+    expect(t.walkingKm.total).toBe(2.5);
+    expect(t.runningKm.total).toBe(5);
+    expect(t.kcal.total).toBeNull();
+    expect(workoutMinutes(rec({ items: [item({})] }))).toBeNull();
+  });
+
+  it('shares the remaining time between exercises without their own time', () => {
+    const met = { moderate: 5 };
+    const [a, b, c] = withEstimates({ minutes: 60, items: [item({ met, minutes: 20 }), item({ met }), item({ met })] }, 60);
+    expect([a.kcalEstimate, b.kcalEstimate, c.kcalEstimate]).toEqual([100, 100, 100]);
+    expect(b.minutes).toBeUndefined();
+  });
+
+  it('gives no estimate without weight, time or a MET value', () => {
+    expect(withEstimates({ minutes: 60, items: [item({ met: { moderate: 5 } })] }, undefined)[0].kcalEstimate).toBeUndefined();
+    expect(withEstimates({ items: [item({ met: { moderate: 5 } })] }, 70)[0].kcalEstimate).toBeUndefined();
+    expect(withEstimates({ minutes: 60, items: [item({ kcalEstimate: 999 })] }, 70)[0].kcalEstimate).toBeUndefined();
+  });
+
+  it('changes the amount of a saved food and leaves unknown values unknown', () => {
+    const entry = { quantity: 2, grams: 200, totals: { kcal: 100, protein: null, carbs: 20, fat: 1, fibre: null, sugar: null, salt: 0 } } as FoodLogRec;
+    expect(rescaleLog(entry, 3)).toEqual({
+      quantity: 3,
+      grams: 300,
+      totals: { kcal: 150, protein: null, carbs: 30, fat: 1.5, fibre: null, sugar: null, salt: 0 },
+    });
   });
 });

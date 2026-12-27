@@ -16,7 +16,7 @@ import { Sheet } from '@/ui/Sheet';
 import { isArabic, T } from '@/ui/T';
 import { Tap } from '@/ui/Tap';
 import { color, radius } from '@/ui/theme';
-import { DayStrip } from './DayStrip';
+import { DayStrip } from '@/ui/DayStrip';
 import { TALLY } from './tallyWords';
 import { useTallyCounts, useTallyItems } from './useDeen';
 

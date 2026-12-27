@@ -6,7 +6,7 @@ import { COMMITMENTS, commitmentId, summariseCommitment } from '@/core/streaks';
 import type { CommitmentKey } from '@/core/types';
 import { saveCommitment } from '@/data/actions';
 import { useTable } from '@/data/store';
-import { DayStrip } from '@/features/deen/DayStrip';
+import { DayStrip } from '@/ui/DayStrip';
 import { Button } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
 import { toast } from '@/ui/feedback';

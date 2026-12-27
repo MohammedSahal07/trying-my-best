@@ -3,8 +3,8 @@
  *   data/sources/free-exercise-db.json  strength, stretching and other gym exercises (public domain text)
  *   data/activities.mjs                 cardio, walking, sports and more, written for this app
  * Output:
- *   src/library/exercises.json     the searchable list
- *   src/library/exercise-how.json  "how to do it" steps, loaded only when an exercise is opened
+ *   src/library/exercise-list.json     the searchable list
+ *   src/library/exercise-steps.json  "how to do it" steps, loaded only when an exercise is opened
  *
  * The photos in free-exercise-db are never used, because this app does not show people.
  */
@@ -222,8 +222,8 @@ const ids = new Set(list.map((x) => x.id));
 if (ids.size !== list.length) throw new Error('Two exercises have the same id');
 
 list.sort((a, b) => a.name.localeCompare(b.name, 'en'));
-writeFileSync('src/library/exercises.json', JSON.stringify(list));
-writeFileSync('src/library/exercise-how.json', JSON.stringify(how));
+writeFileSync('src/library/exercise-list.json', JSON.stringify(list));
+writeFileSync('src/library/exercise-steps.json', JSON.stringify(how));
 
 const count = {};
 for (const x of list) count[x.group] = (count[x.group] ?? 0) + 1;
