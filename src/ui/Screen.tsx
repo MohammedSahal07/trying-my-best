@@ -147,16 +147,23 @@ export function Row({
           {value}
         </T>
       ) : null}
-      {right}
-      {onPress && !right ? <Icon name="caret-right" size={15} weight="bold" color="#A0A0A9" /> : null}
     </>
   );
-  return onPress ? (
-    <Tap onPress={onPress} squeeze={0.985} style={styles.row} aria-label={label ?? [title, value, note].filter(Boolean).join('. ')}>
+  if (!onPress) return <View style={styles.row}>{inner}{right}</View>;
+  const main = (
+    <Tap onPress={onPress} squeeze={0.985} style={[styles.row, { flex: right ? 1 : undefined }]} aria-label={label ?? [title, value, note].filter(Boolean).join('. ')}>
       {inner}
+      {right ? null : <Icon name="caret-right" size={15} weight="bold" color="#A0A0A9" />}
     </Tap>
+  );
+  // A button may not sit inside another button, so extra controls stand next to it.
+  return right ? (
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      {main}
+      {right}
+    </View>
   ) : (
-    <View style={styles.row}>{inner}</View>
+    main
   );
 }
 

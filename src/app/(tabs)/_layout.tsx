@@ -8,6 +8,7 @@ export default function TabsLayout() {
   const path = usePathname();
   return (
     <Tabs
+      backBehavior="history"
       screenOptions={{
         headerShown: false,
         tabBarPosition: wide ? 'left' : 'bottom',
@@ -24,6 +25,7 @@ export default function TabsLayout() {
       }}>
       <Tabs.Screen name="deen" options={{ title: 'My Deen' }} />
       <Tabs.Screen name="wellness" options={{ title: 'My Wellness' }} />
+      <Tabs.Screen name="account" options={{ title: 'Account and settings' }} />
     </Tabs>
   );
 }
