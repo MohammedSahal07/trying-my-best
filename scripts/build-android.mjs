@@ -1,5 +1,5 @@
 /*
- * Builds TryingMyBest.apk on this computer. Needs Java 17 or newer and the Android SDK (both come with Android Studio).
+ * Builds TryingMyBest.apk on this computer. Needs Java 17 and the Android SDK. Gradle downloads Java 17 by itself if it is missing.
  *   npm run build:android
  */
 import { execSync } from 'node:child_process';

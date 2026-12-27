@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - uses: actions/setup-java@v6
-        with: { distribution: temurin, java-version: 21, cache: gradle }
+        with: { distribution: temurin, java-version: 17, cache: gradle }
       - run: npm ci
       - run: npm run build:android
       - name: Sign with your own key, if you added one
