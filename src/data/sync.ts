@@ -1,7 +1,9 @@
 import type { Session } from '@supabase/supabase-js';
+import { router } from 'expo-router';
 import { AppState, Platform } from 'react-native';
 import { create } from 'zustand';
 import type { Kind, StoredRec } from '@/core/types';
+import { toast, toastError } from '@/ui/feedback';
 import { kv } from './kv';
 import {
   adoptAccount,
@@ -14,7 +16,7 @@ import {
   settled,
   useData,
 } from './store';
-import { getSupabase, syncConfigured, webUrl } from './supabase';
+import { emailLink, getSupabase, syncConfigured, webUrl } from './supabase';
 
 /*
  * Sync in two steps: send what changed here, then fetch what changed elsewhere.
@@ -159,11 +161,20 @@ export async function startSync() {
   setChangeListener(() => syncSoon());
   const supabase = await getSupabase();
   supabase.auth.onAuthStateChange((event, session) => {
-    if (event === 'PASSWORD_RECOVERY') useSync.setState({ recovering: true });
     if (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') return;
     // Supabase asks that no other Supabase call is made inside this callback.
     setTimeout(() => void onSession(session), 0);
   });
+  // The link works like a password, so it must not stay in the address bar or the history.
+  if (emailLink) router.replace('/account');
+  if (emailLink?.access && emailLink.refresh) {
+    const { error } = await supabase.auth.setSession({ access_token: emailLink.access, refresh_token: emailLink.refresh });
+    if (error) toastError(explain(error));
+    else if (emailLink.recovery) useSync.setState({ recovering: true });
+    else toast('Your email is confirmed. You are signed in.');
+  } else if (emailLink?.error) {
+    toastError(/expired|invalid/i.test(emailLink.error) ? 'This link has expired or was already used. Ask for a new one.' : emailLink.error);
+  }
   AppState.addEventListener('change', (s) => {
     if (s === 'active') syncSoon(0);
     if (Platform.OS !== 'web') {

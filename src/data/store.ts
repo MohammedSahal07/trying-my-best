@@ -92,7 +92,8 @@ function persist(space: string, recs: StoredRec[]) {
 export const settled = () => queue;
 
 export async function openSpace(space: string) {
-  useData.setState({ status: 'loading' });
+  // When moving between spaces the old screen stays until the new records are ready, so nothing flashes.
+  if (useData.getState().status !== 'ready') useData.setState({ status: 'loading' });
   try {
     await queue;
     const loaded = await storage.load(space);

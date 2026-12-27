@@ -14,6 +14,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { startStore, useData } from '@/data/store';
 import { startSync } from '@/data/sync';
+import { startOffline } from '@/features/offline';
 import { Button } from '@/ui/Button';
 import { ConfirmHost, ToastHost, toastError } from '@/ui/feedback';
 import { T } from '@/ui/T';
@@ -36,6 +37,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     void startStore().then(startSync);
+    startOffline();
   }, []);
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync().catch(() => undefined);

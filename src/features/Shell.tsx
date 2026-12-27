@@ -1,14 +1,14 @@
 import { usePathname, useRouter, type Href } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useData } from '@/data/store';
 import { useSync } from '@/data/sync';
 import { Icon, type IconName } from '@/ui/Icon';
 import { useInset } from '@/ui/layout';
 import { T } from '@/ui/T';
 import { Tap } from '@/ui/Tap';
-import { color, radius } from '@/ui/theme';
+import { color, radius, SLIDE } from '@/ui/theme';
 
 type Section = 'deen' | 'wellness';
 const SECTIONS: { id: Section; label: string; icon: IconName; links: { href: string; label: string; icon: IconName }[] }[] = [
@@ -59,13 +59,13 @@ export function BottomBar({ onSection }: { onSection: (s: Section) => void }) {
   const [width, setWidth] = useState(0);
   const half = (width - 8) / 2;
   const x = useSharedValue(0);
+  const placed = useRef(false);
   useEffect(() => {
-    if (half > 0)
-      x.value = withSpring(active === 'wellness' ? half : 0, {
-        damping: 26,
-        stiffness: 300,
-        reduceMotion: ReduceMotion.System,
-      });
+    if (half <= 0) return;
+    const to = active === 'wellness' ? half : 0;
+    // The first time it simply appears in the right place. After that it slides.
+    x.set(placed.current ? withSpring(to, SLIDE) : to);
+    placed.current = true;
   }, [active, half, x]);
   const marker = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   return (

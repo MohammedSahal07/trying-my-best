@@ -28,11 +28,11 @@ export function Tap({ style, squeeze = 0.97, onPressIn, onPressOut, disabled, ..
       aria-disabled={disabled ?? undefined}
       {...rest}
       onPressIn={(e) => {
-        scale.value = withSpring(squeeze, SPRING);
+        scale.set(withSpring(squeeze, SPRING));
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        scale.value = withSpring(1, SPRING);
+        scale.set(withSpring(1, SPRING));
         onPressOut?.(e);
       }}
       style={[style, animated, disabled ? { opacity: 0.4 } : null]}

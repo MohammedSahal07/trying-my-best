@@ -23,8 +23,12 @@ const run = async (device, part) => {
   const fits = async (path) => {
     await go(path);
     await settle();
-    const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    check(path, extra <= 0, extra);
+    const wide = await page.evaluate(() => {
+      const w = window.innerWidth;
+      if (document.documentElement.scrollWidth <= w) return [];
+      return [...document.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > w + 0.5).slice(-3).map((e) => `${e.getAttribute('aria-label') ?? e.textContent.slice(0, 40)} ends at ${Math.round(e.getBoundingClientRect().right)}`);
+    });
+    equal(path, wide, []);
   };
 
   const deen = [

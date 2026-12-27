@@ -1,3 +1,4 @@
+import { ReduceMotion } from 'react-native-reanimated';
 import type { PrayerId } from '@/core/types';
 
 /*
@@ -67,6 +68,9 @@ export const font = {
   semibold: 'ReadexPro_600SemiBold',
   arabic: 'Amiri_400Regular',
 } as const;
+
+/** How a marker slides to the chosen option: quick, and it stops without wobbling. */
+export const SLIDE = { damping: 34, stiffness: 320, mass: 1, reduceMotion: ReduceMotion.System } as const;
 
 export const radius = { s: 10, m: 16, l: 26, pill: 999 } as const;
 

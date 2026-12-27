@@ -1,0 +1,45 @@
+# The same database, login server and API that Supabase runs, on this computer, for testing sync only.
+# Everything is thrown away afterwards. JWT_SECRET is made up by run.sh on every run.
+name: tmb-sync-test
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_PASSWORD: test }
+    tmpfs: [/var/lib/postgresql/data]
+    volumes:
+      - ./roles.sql:/docker-entrypoint-initdb.d/roles.sql:ro
+    healthcheck: { test: ['CMD-SHELL', 'pg_isready -U postgres -h 127.0.0.1'], interval: 1s, retries: 40 }
+  auth:
+    image: supabase/gotrue:v2.170.0
+    depends_on: { db: { condition: service_healthy } }
+    ports: ['127.0.0.1:54322:9999']
+    extra_hosts: ['host.docker.internal:host-gateway']
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://localhost:54321/auth/v1
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:test@db:5432/postgres
+      GOTRUE_SITE_URL: http://localhost:8090
+      GOTRUE_URI_ALLOW_LIST: http://localhost:8090/**
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: 'true'
+      GOTRUE_MAILER_AUTOCONFIRM: ${AUTOCONFIRM:-true}
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
+      GOTRUE_SMTP_HOST: host.docker.internal
+      GOTRUE_SMTP_PORT: 54325
+      GOTRUE_SMTP_ADMIN_EMAIL: app@example.com
+      GOTRUE_SMTP_MAX_FREQUENCY: 1s
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: 100
+  api:
+    image: postgrest/postgrest:v12.2.3
+    depends_on: { auth: { condition: service_started } }
+    ports: ['127.0.0.1:54323:3000']
+    environment:
+      PGRST_DB_URI: postgres://authenticator:test@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET}

@@ -23,6 +23,19 @@ export const webUrl = (): string | undefined => {
   return site ? `${site.replace(/\/$/, '')}/account` : undefined;
 };
 
+/** What an account email link brought along: a sign-in, or the reason why the link did not work. */
+export type EmailLink = { access?: string; refresh?: string; recovery: boolean; error?: string };
+
+function readEmailLink(): EmailLink | null {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return null;
+  const p = new URLSearchParams(window.location.hash.slice(1));
+  const access = p.get('access_token') ?? undefined;
+  const error = p.get('error_description') ?? undefined;
+  if (!access && !error) return null;
+  return { access, refresh: p.get('refresh_token') ?? undefined, recovery: p.get('type') === 'recovery', error };
+}
+export const emailLink = readEmailLink();
+
 let client: Promise<SupabaseClient> | null = null;
 
 export function getSupabase(): Promise<SupabaseClient> {
@@ -38,7 +51,8 @@ export function getSupabase(): Promise<SupabaseClient> {
         },
         persistSession: true,
         autoRefreshToken: true,
-        detectSessionInUrl: Platform.OS === 'web',
+        // Links from account emails are read below, before the router changes the address.
+        detectSessionInUrl: false,
       },
     })
   );

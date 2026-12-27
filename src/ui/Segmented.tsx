@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
-  ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -9,7 +8,7 @@ import Animated, {
 import { tick } from './haptics';
 import { T } from './T';
 import { Tap } from './Tap';
-import { color, radius } from './theme';
+import { color, radius, SLIDE } from './theme';
 
 /** A row of choices with a marker that slides to the chosen one. */
 export function Segmented<V extends string>({
@@ -35,7 +34,7 @@ export function Segmented<V extends string>({
   useEffect(() => {
     if (!slot) return;
     x.value = ready.value
-      ? withSpring(index * slot, { damping: 26, stiffness: 320, reduceMotion: ReduceMotion.System })
+      ? withSpring(index * slot, SLIDE)
       : index * slot;
     ready.value = true;
   }, [index, slot, x, ready]);
