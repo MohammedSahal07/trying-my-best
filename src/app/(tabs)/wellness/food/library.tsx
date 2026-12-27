@@ -1,7 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { ArtTile } from '@/features/wellness/Tile';
 import { useFoodLog } from '@/features/wellness/useWellness';
 import { FOOD_CATEGORIES, GRAMS, searchFoods, useFoods, type Food } from '@/library/foods';
 import { POPULAR_FOODS, usualFirst } from '@/library/popular';
@@ -12,6 +11,7 @@ import { formatNumber, plural } from '@/ui/format';
 import { useLayout } from '@/ui/layout';
 import { ListScreen } from '@/ui/ListScreen';
 import { Loading } from '@/ui/Loading';
+import { Photo } from '@/ui/Photo';
 import { Empty, Row } from '@/ui/Screen';
 import { SearchField } from '@/ui/SearchField';
 import { Sheet } from '@/ui/Sheet';
@@ -110,7 +110,7 @@ export default function FoodLibrary() {
         const { amount, kcal } = facts(f);
         return (
           <Row
-            left={<ArtTile art={f.art} />}
+            left={<Photo art={f.art} />}
             title={f.name}
             note={[amount, f.estimate && 'estimate', f.custom && 'your own'].filter(Boolean).join(', ')}
             value={kcal}

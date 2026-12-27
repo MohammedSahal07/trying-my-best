@@ -21,6 +21,7 @@ const TYPES = {
   '.ico': 'image/x-icon',
   '.svg': 'image/svg+xml',
   '.ttf': 'font/ttf',
+  '.webp': 'image/webp',
   '.wasm': 'application/wasm',
 };
 

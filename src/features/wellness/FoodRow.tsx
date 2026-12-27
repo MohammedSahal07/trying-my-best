@@ -13,10 +13,10 @@ import { DateField } from '@/ui/DatePicker';
 import { toast } from '@/ui/feedback';
 import { Labelled, NumberField, readNumber } from '@/ui/Field';
 import { formatNumber } from '@/ui/format';
+import { Photo } from '@/ui/Photo';
 import { List, Row } from '@/ui/Screen';
 import { Sheet } from '@/ui/Sheet';
 import { T } from '@/ui/T';
-import { ArtTile } from './Tile';
 import type { FoodEntry } from './useWellness';
 
 const mealName = (m: Meal) => MEALS.find((x) => x.id === m)!.label;
@@ -30,7 +30,7 @@ export function FoodList({ items, showDate, showMeal }: { items: FoodEntry[]; sh
         {items.slice(0, shown).map((f) => (
           <Row
             key={f.id}
-            left={<ArtTile art={f.art} size={44} />}
+            left={<Photo art={f.art} size={44} />}
             title={f.name}
             note={[
               amountText(f.quantity, f.unitLabel),

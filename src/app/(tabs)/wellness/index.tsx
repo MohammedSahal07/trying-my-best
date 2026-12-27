@@ -12,7 +12,8 @@ import { useFoodIn, useFoodLog, useWorkouts, useWorkoutsIn } from '@/features/we
 import { Button } from '@/ui/Button';
 import { BarChart } from '@/ui/charts';
 import { formatKm, formatMinutes, formatNumber, plural } from '@/ui/format';
-import { Art, type IconName } from '@/ui/Icon';
+import type { IconName } from '@/ui/Icon';
+import { Photo } from '@/ui/Photo';
 import { useLayout } from '@/ui/layout';
 import { RangePicker, useRange } from '@/ui/RangePicker';
 import { Ring } from '@/ui/Ring';
@@ -102,7 +103,7 @@ function Circle({
       aria-label={`${label}: ${count} of ${plural(days, 'day')}. ${note}. Open the records`}
       style={{ alignItems: 'center', gap: 12, flex: 1, maxWidth: 260 }}>
       <Ring value={days ? count / days : 0} size={size} stroke={Math.max(13, size * 0.085)} hue={h}>
-        <Art name={art} size={size * 0.24} />
+        <Photo art={art} size={Math.round(size * 0.26)} round />
         <T v="hero" style={{ fontSize: size * 0.25, lineHeight: size * 0.3 }}>
           {count}
         </T>
@@ -292,7 +293,7 @@ function Options() {
     {
       label: 'Food',
       note: foodToday ? `${plural(foodToday, 'entry', 'entries')} today` : 'Log meals and search food and drinks',
-      art: ['avocado', 'flatbread', 'teacup-without-handle'],
+      art: ['avocado', 'chapati', 'tea-milk'],
       h: hue.food,
       href: '/wellness/food' as Href,
       action: 'Open food',
@@ -311,7 +312,7 @@ function Options() {
             style={[styles.tile, { backgroundColor: t.h.soft }, !compact && { flex: 1 }]}>
             <View style={{ flexDirection: 'row', gap: 12 }}>
               {t.art.map((a) => (
-                <Art key={a} name={a} size={46} />
+                <Photo key={a} art={a} size={56} />
               ))}
             </View>
             <View>

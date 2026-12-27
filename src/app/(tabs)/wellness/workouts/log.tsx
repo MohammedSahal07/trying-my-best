@@ -8,7 +8,6 @@ import type { Effort, WorkoutItem } from '@/core/types';
 import { withEstimates, workoutKcal } from '@/core/wellness';
 import { saveWorkout, useProfile } from '@/data/actions';
 import { changeDraft, changeItem, clearDraft, startDraft, useDraft, type DraftItem } from '@/data/draft';
-import { ArtTile } from '@/features/wellness/Tile';
 import { WeightSheet } from '@/features/wellness/WeightSheet';
 import { groupLabel, usesSets } from '@/library/exercises';
 import { Button, IconButton } from '@/ui/Button';
@@ -16,6 +15,7 @@ import { DateField } from '@/ui/DatePicker';
 import { confirm, toast } from '@/ui/feedback';
 import { Labelled, NumberField, readNumber, TextField } from '@/ui/Field';
 import { formatMinutes, formatNumber } from '@/ui/format';
+import { Photo } from '@/ui/Photo';
 import { Empty, Note, Screen, Section } from '@/ui/Screen';
 import { Segmented } from '@/ui/Segmented';
 import { T } from '@/ui/T';
@@ -238,7 +238,7 @@ function ItemCard({ item, kcal }: { item: DraftItem; kcal?: number }) {
   return (
     <View style={styles.card}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <ArtTile art={item.art} />
+        <Photo art={item.art} />
         <View style={{ flex: 1 }}>
           <T v="h3">{item.name}</T>
           <T v="small">{groupLabel(item.group)}</T>

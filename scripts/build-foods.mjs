@@ -3,11 +3,13 @@
  *   data/sources/usda-sr28.tsv  USDA National Nutrient Database, release 28 (public domain)
  *   data/usda-picks.mjs         the halal filter and the naming rules
  *   data/dishes.mjs             home-cooked dishes, calculated from their ingredients
+ *   data/food-photos.mjs        which photo each food shows
  *
  * A value missing from the source stays null, and the app shows it as "no data". It is never guessed.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { DISHES } from '../data/dishes.mjs';
+import { photoFor } from '../data/food-photos.mjs';
 import { INGREDIENTS, INGREDIENT_LABEL } from '../data/ingredients.mjs';
 import * as P from '../data/usda-picks.mjs';
 
@@ -203,8 +205,6 @@ function tidyPortion([grams, raw]) {
   return [label.toLowerCase(), round(grams, 1)];
 }
 
-const artFor = (name, group) => P.ART[group].find(([re, , not]) => re.test(name) && !not?.test(name))[1];
-
 const alsoCalled = (text) =>
   P.ALSO_CALLED.filter(([re]) => re.test(text))
     .map(([, words]) => words)
@@ -221,7 +221,7 @@ function add(food) {
   foods.push(food);
 }
 
-function plainFood(f, name, art, category) {
+function plainFood(f, name, category) {
   if (f.n[0] == null) return;
   const portions = f.portions.map(tidyPortion).filter(Boolean);
   const seen = new Set();
@@ -229,7 +229,6 @@ function plainFood(f, name, art, category) {
     id: `usda:${f.ndb}`,
     name,
     category,
-    art,
     n: roundAll(f.n),
     portions: portions.filter(([label]) => !seen.has(label) && seen.add(label)),
     words: alsoCalled(`${name} ${f.desc}`) || undefined,
@@ -237,10 +236,10 @@ function plainFood(f, name, art, category) {
 }
 
 for (const [group, picks] of Object.entries(P.ONLY)) {
-  for (const [desc, name, art] of picks) {
+  for (const [desc, name] of picks) {
     const f = byDesc.get(desc);
     if (!f || f.group !== group) throw new Error(`Not in the USDA file: ${desc}`);
-    plainFood(f, name, art, P.GROUPS[group]);
+    plainFood(f, name, P.GROUPS[group]);
   }
 }
 
@@ -258,13 +257,13 @@ for (const f of usda) {
     }
   }
   const drink = /juice/i.test(name) && !/lemon|lime/i.test(name);
-  plainFood(f, name, artFor(name, f.group), drink ? 'Drinks' : category);
+  plainFood(f, name, drink ? 'Drinks' : category);
 }
 
-for (const [desc, name, art, category] of P.EXTRA) {
+for (const [desc, name, category] of P.EXTRA) {
   const f = byDesc.get(desc);
   if (!f) throw new Error(`Not in the USDA file: ${desc}`);
-  plainFood(f, name, art, category);
+  plainFood(f, name, category);
 }
 
 /* ---------- Dishes ---------- */
@@ -300,7 +299,6 @@ for (const dish of DISHES) {
       .replace(/^-|-$/g, '')}`,
     name: dish.name,
     category: SAME_SHELF[dish.category] ?? dish.category,
-    art: dish.art,
     n: roundAll(total.map((v) => (v == null ? null : (v / cooked) * 100))),
     portions: [[dish.serving.label, dish.serving.grams]],
     places: dish.places,
@@ -332,6 +330,13 @@ for (const f of foods) {
     used.add(short);
     f.name = short;
   }
+}
+
+// The photo for each food. `near` means that the photo shows a similar food, which the food's page mentions.
+for (const f of foods) {
+  const { photo, similar } = photoFor(f.name, f.category);
+  f.art = photo;
+  if (similar) f.near = true;
 }
 
 foods.sort((a, b) => a.name.localeCompare(b.name, 'en'));

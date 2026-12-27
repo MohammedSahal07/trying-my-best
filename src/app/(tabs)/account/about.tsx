@@ -1,5 +1,6 @@
 import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
+import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 import { CREDITS } from '@/library/credits';
 import { Button } from '@/ui/Button';
@@ -7,6 +8,7 @@ import { Screen, Section } from '@/ui/Screen';
 import { T } from '@/ui/T';
 
 export default function About() {
+  const router = useRouter();
   return (
     <Screen title="About this app" subtitle={`Version ${Constants.expoConfig?.version ?? '1.0.0'}`} back="/account">
       <Section title="What the numbers mean" gap={8}>
@@ -31,13 +33,13 @@ export default function About() {
           <View key={c.title} style={{ gap: 3, alignItems: 'flex-start' }}>
             <T v="h3">{c.title}</T>
             <T>{c.body}</T>
-            {c.url ? (
+            {c.url || c.page ? (
               <Button
                 kind="quiet"
                 size="s"
-                label="Open the source"
+                label={c.page ? 'See every photo and photographer' : 'Open the source'}
                 style={{ paddingHorizontal: 0 }}
-                onPress={() => void Linking.openURL(c.url!)}
+                onPress={() => (c.page ? router.push(c.page) : void Linking.openURL(c.url!))}
               />
             ) : null}
           </View>

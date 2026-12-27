@@ -148,6 +148,7 @@ const EQUIPMENT = {
   'e-z curl bar': 'EZ bar',
 };
 
+/** Photos (data/photos.json) for the kinds of equipment. Every photo shows an object, never a person. */
 const ART = {
   machine: 'machine',
   'foam roll': 'foam-roller',
@@ -161,13 +162,13 @@ const ART = {
   'e-z curl bar': 'ez-bar',
 };
 
-/** Finds the right object picture from the name when the equipment is "other" or "body only". */
+/** Finds the right photo from the name when the equipment is "other" or "body only". */
 const ART_BY_NAME = [
   [/ab roller/i, 'ab-wheel'],
   [/smr/i, 'foam-roller'],
   [/battling|ropes/i, 'battle-rope'],
   [/band/i, 'band'],
-  [/suspended|with straps/i, 'suspension-trainer'],
+  [/suspended|with straps/i, 'gym-rings'],
   [/\bring|muscle up/i, 'gym-rings'],
   [/tire/i, 'tyre'],
   [/sandbag|keg|atlas|heavy bag|yoke/i, 'sandbag'],
@@ -202,8 +203,7 @@ const ART_FIX = {
 function artFor(ex) {
   if (ART_FIX[ex.name]) return ART_FIX[ex.name];
   if (ART[ex.equipment] && !/smr/i.test(ex.name)) return ART[ex.equipment];
-  const hit = ART_BY_NAME.find(([re]) => re.test(ex.name));
-  return hit ? hit[1] : 'mat';
+  return ART_BY_NAME.find(([re]) => re.test(ex.name))?.[1] ?? 'mat';
 }
 
 const MOBILITY =
@@ -270,6 +270,9 @@ for (const ex of source) {
   const steps = ex.instructions.map(tidyStep).filter(Boolean);
   if (steps.length) how[id] = steps;
 }
+
+// Floor exercises have no equipment. A second mat photo keeps the long stretching list from looking all the same.
+for (const x of list) if (x.art === 'mat' && x.group !== 'bodyweight') x.art = 'mat-rolled';
 
 const ids = new Set(list.map((x) => x.id));
 if (ids.size !== list.length) throw new Error('Two exercises have the same id');

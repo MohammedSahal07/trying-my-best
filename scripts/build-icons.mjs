@@ -1,15 +1,10 @@
 /*
- * Builds the icon and illustration files used by the app.
+ * Builds src/ui/icon-data.ts, the small line icons of the interface, from Phosphor Icons (MIT).
  *   node scripts/build-icons.mjs
- * Sources (see src/library/credits.ts):
- *   - Phosphor Icons (MIT): interface icons
- *   - Fluent Emoji Flat by Microsoft (MIT): food and sport objects. Only objects are listed, never people.
- *   - assets/equipment/*.svg: gym equipment drawn for this app
+ * Food and equipment photos are made by scripts/build-photos.py.
  */
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { readFileSync, writeFileSync } from 'node:fs';
 
-const require = createRequire(import.meta.url);
 const root = new URL('..', import.meta.url);
 
 const PHOSPHOR = `
@@ -46,45 +41,3 @@ export type IconWeight = 'regular' | 'bold' | 'duotone' | 'fill';
 export const ICONS = ${JSON.stringify(icons)} satisfies Record<string, Record<IconWeight, IconPath[]>>;
 `
 );
-
-const FLUENT = `
-running-shoe hiking-boot bicycle soccer-ball basketball american-football baseball softball tennis volleyball
-rugby-football cricket-game field-hockey ice-hockey lacrosse ping-pong badminton boxing-glove martial-arts-uniform
-goal-net ice-skate skis sled canoe sailboat skateboard roller-skate bowling flying-disc curling-stone diving-mask
-goggles ballet-shoes bow-and-arrow stopwatch mountain kick-scooter flag-in-hole snowflake horse
-avocado bagel baguette-bread banana beans bell-pepper beverage-box birthday-cake blueberries bowl-with-spoon
-bread broccoli brown-mushroom bubble-tea burrito butter candy canned-food carrot cheese-wedge cherries chestnut
-chocolate-bar coconut cooked-rice cookie cooking croissant cucumber cup-with-straw cupcake curry-rice custard dango
-doughnut dumpling ear-of-corn egg eggplant falafel fish flatbread french-fries garlic ginger-root glass-of-milk
-grapes green-apple green-salad honey-pot hot-beverage hot-pepper ice ice-cream jar kiwi-fruit leafy-green lemon
-lime mango mate melon moon-cake olive onion pancakes pea-pod peach peanuts pear pie pineapple popcorn
-pot-of-food potato pretzel red-apple rice-ball rice-cracker roasted-sweet-potato salt sandwich
-shallow-pan-of-food shaved-ice shortcake soft-ice-cream spaghetti steaming-bowl strawberry stuffed-flatbread
-sushi taco takeout-box tamale tangerine teacup-without-handle teapot tomato waffle
-watermelon herb seedling sheaf-of-rice fork-and-knife-with-plate droplet
-`
-  .trim()
-  .split(/\s+/);
-
-const fluent = require('@iconify-json/fluent-emoji-flat/icons.json');
-const art = {};
-for (const name of FLUENT) {
-  const icon = fluent.icons[name] ?? fluent.icons[fluent.aliases?.[name]?.parent];
-  if (!icon) throw new Error(`No Fluent illustration called ${name}`);
-  art[name] = icon.body.replace(/^<g fill="none">([\s\S]*)<\/g>$/, '$1');
-}
-const dir = new URL('assets/equipment/', root);
-for (const file of readdirSync(dir).filter((f) => f.endsWith('.svg'))) {
-  const svg = readFileSync(new URL(file, dir), 'utf8');
-  art[file.replace('.svg', '')] = svg
-    .replace(/^[\s\S]*?<svg[^>]*>/, '')
-    .replace(/<\/svg>\s*$/, '')
-    .replace(/\n\s*/g, '');
-}
-writeFileSync(
-  new URL('src/ui/art-data.ts', root),
-  `// Made by scripts/build-icons.mjs. Fluent Emoji (MIT) and equipment drawings made for this app. Do not edit by hand.
-export const ART: Record<string, string> = ${JSON.stringify(art)};
-`
-);
-console.log(`${PHOSPHOR.length} icons, ${Object.keys(art).length} illustrations`);

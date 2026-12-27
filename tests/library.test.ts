@@ -4,7 +4,6 @@ import steps from '../src/library/exercise-steps.json';
 import foods from '../src/library/food-list.json';
 import { POPULAR_EXERCISES, POPULAR_FOODS, usualFirst } from '../src/library/popular';
 import { searchList } from '../src/library/search';
-import { ART } from '../src/ui/art-data';
 
 const foodNames = (q: string) =>
   searchList(
@@ -22,14 +21,13 @@ const exerciseNames = (q: string) =>
   ).map((e) => e.name);
 
 describe('libraries', () => {
-  it('has only known pictures, unique ids and every popular item', () => {
+  it('has unique ids and every popular item', () => {
     const f = new Set(foods.map((x) => x.id));
     const e = new Set(exercises.map((x) => x.id));
     expect(f.size).toBe(foods.length);
     expect(e.size).toBe(exercises.length);
     expect(POPULAR_FOODS.filter((id) => !f.has(id))).toEqual([]);
     expect(POPULAR_EXERCISES.filter((id) => !e.has(id))).toEqual([]);
-    expect([...foods, ...exercises].filter((x) => !(x.art in ART)).map((x) => x.name)).toEqual([]);
   });
 
   it('keeps meat, alcohol and gelatine out of the built-in food list', () => {

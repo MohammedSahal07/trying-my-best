@@ -4,6 +4,7 @@
  * Both halves of the app run at the same time, each in its own clean browser profile.
  */
 import { chromium, finish, result, helpers, SIZES, watch } from './lib.mjs';
+import { seedPage } from './seed.mjs';
 
 const browser = await chromium.launch();
 const run = async (device, part) => {
@@ -385,6 +386,106 @@ const run = async (device, part) => {
       },
     ]
   );
+  wellness.push([
+    'Photos',
+    async () => {
+      /** Scrolls down the page and returns the photos that are missing, and how many were seen. */
+      const look = async (path, scrolls = 3) => {
+        await go(path);
+        const seen = new Set();
+        const broken = new Set();
+        for (let i = 0; i <= scrolls; i++) {
+          await settle(500);
+          const shown = await page.locator('[data-photo]:visible').evaluateAll((all) =>
+            all
+              .filter((e) => {
+                const r = e.getBoundingClientRect();
+                return r.bottom > 0 && r.top < window.innerHeight;
+              })
+              .map((e) => {
+                const images = [...e.querySelectorAll('img')];
+                const right = images.every((i) => i.naturalWidth > 0 && i.src.endsWith(`/${e.dataset.photo}.webp`));
+                return [e.dataset.photo, right, images.length];
+              })
+          );
+          for (const [name, right] of shown) (seen.add(name), right || broken.add(name));
+          await page.mouse.move(SIZES[device].width / 2 + 100, 500);
+          await page.mouse.wheel(0, 2500);
+        }
+        return { seen: [...seen], broken: [...broken] };
+      };
+      for (const [path, least] of [
+        ['/wellness', 6],
+        ['/wellness/food/library', 15],
+        ['/wellness/workouts/library', 6],
+        ['/account/photos', 10],
+      ]) {
+        const { seen, broken } = await look(path);
+        check(`${path} shows its photos`, seen.length >= least && !broken.length, `${seen.length} seen, missing: ${broken}`);
+      }
+      for (const [path, name] of [
+        ['/wellness/food/item/usda:09003', 'apple'],
+        ['/wellness/workouts/exercise/ex:barbell-squat', 'barbell'],
+      ]) {
+        const { seen, broken } = await look(path, 0);
+        equal(`${path} shows the right photo`, [seen, broken], [[name], []]);
+      }
+      const large = page.locator('[data-photo="barbell"] img[src*="/large/"]').first();
+      check('one item gets a sharp photo', (await large.evaluate((i) => i.naturalWidth)) === 480);
+      await go('/wellness/food/item/usda:09002');
+      check('a similar photo is explained', await see('The photo shows a similar food.'));
+
+      // Records from before the app had photos hold the old picture names.
+      const date = await page.evaluate(() => new Date().toLocaleDateString('en-CA'));
+      const totals = { kcal: 50, protein: 1, carbs: 10, fat: 1, fibre: null, sugar: null, salt: null };
+      const old = [
+        ['breakfast', 'Old apple', 'red-apple', 'apple.webp'],
+        ['lunch', 'Old own food', 'fork-and-knife-with-plate', 'place-setting.webp'],
+        ['dinner', 'From a newer app', 'not-known-yet', 'place-setting.webp'],
+      ];
+      const save = (remove) =>
+        seedPage(
+          page,
+          old.map(([meal, name, art], i) => ({
+            id: `foodLog:old${i}`,
+            kind: 'foodLog',
+            updatedAt: i + 1,
+            dirty: true,
+            data: remove
+              ? null
+              : {
+                  date,
+                  meal,
+                  foodId: `old:${i}`,
+                  name,
+                  art,
+                  quantity: 1,
+                  unitLabel: 'serving',
+                  grams: 100,
+                  addedAt: i + 1,
+                  totals,
+                },
+          }))
+        );
+      await save(false);
+      await go('/wellness/food');
+      await see('Old apple');
+      for (const [, name, art, file] of old) {
+        const image = page
+          .getByRole('button', { name: new RegExp(name) })
+          .locator('[data-photo] img')
+          .first();
+        await image.scrollIntoViewIfNeeded();
+        await settle(400);
+        const shown = await image.evaluate((i) => [i.src.split('/').pop(), i.naturalWidth]);
+        equal(`a saved record with the picture "${art}" shows a photo`, shown, [file, 160]);
+      }
+      // The unknown name is a missing file on purpose, so it does not count as a browser error.
+      await save(true);
+      await go('/wellness');
+      problems.splice(0, problems.length, ...problems.filter((p) => !/404/.test(p)));
+    },
+  ]);
   wellness.push([
     'Nothing is wider than the screen',
     async () => {

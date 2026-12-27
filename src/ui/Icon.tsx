@@ -1,6 +1,5 @@
 import { memo } from 'react';
-import Svg, { Circle, G, Path, SvgXml } from 'react-native-svg';
-import { ART } from './art-data';
+import Svg, { Circle, G, Path } from 'react-native-svg';
 import { ICONS, type IconPath, type IconWeight } from './icon-data';
 
 export type IconName = keyof typeof ICONS | 'beads';
@@ -40,18 +39,5 @@ export const Icon = memo(function Icon({ name, size = 22, color = '#000', weight
         ))}
       </G>
     </Svg>
-  );
-});
-
-/** Colourful object illustration (food, equipment). Never shows people. */
-export const Art = memo(function Art({ name, size = 40 }: { name: string; size?: number }) {
-  const body = ART[name] ?? ART['fork-and-knife-with-plate'];
-  return (
-    <SvgXml
-      xml={`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">${body}</svg>`}
-      width={size}
-      height={size}
-      aria-hidden
-    />
   );
 });

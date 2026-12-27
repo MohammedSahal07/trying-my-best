@@ -11,10 +11,10 @@ import { useTable } from '@/data/store';
 import { Button } from '@/ui/Button';
 import { confirm, toast } from '@/ui/feedback';
 import { formatKm, formatMinutes, formatNumber, plural } from '@/ui/format';
+import { Photo } from '@/ui/Photo';
 import { List, Row, Section } from '@/ui/Screen';
 import { Sheet } from '@/ui/Sheet';
 import { T } from '@/ui/T';
-import { ArtTile } from './Tile';
 import type { Workout } from './useWellness';
 
 const names = (w: WorkoutRec) => {
@@ -56,7 +56,7 @@ export function WorkoutList({ items, first = 12 }: { items: Workout[]; first?: n
           return (
             <Row
               key={w.id}
-              left={<ArtTile art={w.items[0]?.art ?? 'dumbbell'} />}
+              left={<Photo art={w.items[0]?.art ?? 'dumbbell'} />}
               title={names(w)}
               note={[
                 relativeDay(w.date),
@@ -130,7 +130,7 @@ export function WorkoutSheet({ id, onClose }: { id: string | null; onClose: () =
           </View>
           <List>
             {w.items.map((i, n) => (
-              <Row key={n} left={<ArtTile art={i.art} />} title={i.name} note={itemFacts(i) || 'No numbers entered'} />
+              <Row key={n} left={<Photo art={i.art} />} title={i.name} note={itemFacts(i) || 'No numbers entered'} />
             ))}
           </List>
           {w.notes ? (

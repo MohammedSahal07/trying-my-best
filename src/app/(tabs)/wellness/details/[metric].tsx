@@ -8,7 +8,6 @@ import { itemReps, itemSets, workoutKcal, workoutMinutes, type WorkoutTotals } f
 import { useWeekStart } from '@/data/actions';
 import { FoodList } from '@/features/wellness/FoodRow';
 import { Macros } from '@/features/wellness/Macros';
-import { ArtTile } from '@/features/wellness/Tile';
 import { useFoodLog, useWorkouts, useWorkoutsIn, type FoodEntry, type Workout } from '@/features/wellness/useWellness';
 import { WorkoutList } from '@/features/wellness/WorkoutList';
 import { Button } from '@/ui/Button';
@@ -16,6 +15,7 @@ import { AmountDay, RecordCalendar } from '@/ui/calendar';
 import { BarChart } from '@/ui/charts';
 import { Chip } from '@/ui/Chip';
 import { formatKm, formatMinutes, formatNumber, plural } from '@/ui/format';
+import { Photo } from '@/ui/Photo';
 import { RangePicker, useRange } from '@/ui/RangePicker';
 import { List, Row, Screen, Section } from '@/ui/Screen';
 import { Sheet } from '@/ui/Sheet';
@@ -254,7 +254,7 @@ function ByExercise({ items, sets }: { items: Workout[]; sets: boolean }) {
         {rows.slice(0, shown).map((r) => (
           <Row
             key={r.name}
-            left={<ArtTile art={r.art} size={42} />}
+            left={<Photo art={r.art} size={42} />}
             title={r.name}
             value={sets ? plural(r.sets, 'set') : plural(r.times, 'time')}
             note={sets ? (r.reps ? plural(r.reps, 'rep') : undefined) : r.sets ? plural(r.sets, 'set') : undefined}
@@ -305,7 +305,7 @@ function FoodItems() {
         <Section title="Logged most often" gap={4}>
           <List>
             {rows.map((r) => (
-              <Row key={r.name} left={<ArtTile art={r.art} size={42} />} title={r.name} value={plural(r.times, 'time')} />
+              <Row key={r.name} left={<Photo art={r.art} size={42} />} title={r.name} value={plural(r.times, 'time')} />
             ))}
           </List>
         </Section>

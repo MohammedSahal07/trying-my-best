@@ -13,6 +13,7 @@ export function ListScreen<I>({
   back,
   right,
   header,
+  intro,
   data,
   renderItem,
   keyOf,
@@ -23,7 +24,10 @@ export function ListScreen<I>({
   title: string;
   back: Href;
   right?: ReactNode;
-  header: ReactElement;
+  /** Stays at the top, for example a search box. */
+  header?: ReactElement;
+  /** Scrolls away with the list, for longer text. */
+  intro?: ReactElement;
   data: I[];
   renderItem: (item: I) => ReactElement;
   keyOf: (item: I) => string;
@@ -57,6 +61,7 @@ export function ListScreen<I>({
         data={data}
         keyExtractor={keyOf}
         renderItem={({ item }) => <View style={frame}>{renderItem(item)}</View>}
+        ListHeaderComponent={intro ? <View style={frame}>{intro}</View> : undefined}
         ListEmptyComponent={<View style={[frame, { paddingTop: 12 }]}>{empty}</View>}
         ItemSeparatorComponent={() => (
           <View style={frame}>

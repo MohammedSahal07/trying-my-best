@@ -8,7 +8,6 @@ import { mealForHour, MEALS } from '@/core/wellness';
 import { removeRecord, saveFoodLog } from '@/data/actions';
 import { MealPicker, NutrientTable } from '@/features/wellness/FoodRow';
 import { Macros } from '@/features/wellness/Macros';
-import { ArtTile } from '@/features/wellness/Tile';
 import { GRAMS, useFoods, type Food } from '@/library/foods';
 import { Button } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
@@ -17,6 +16,7 @@ import { toast } from '@/ui/feedback';
 import { Labelled, NumberField, readNumber } from '@/ui/Field';
 import { formatNumber } from '@/ui/format';
 import { Loading } from '@/ui/Loading';
+import { Photo } from '@/ui/Photo';
 import { Note, Screen, Section, useGoBack } from '@/ui/Screen';
 import { T } from '@/ui/T';
 
@@ -78,7 +78,10 @@ function Inner({ food }: { food: Food }) {
       back="/wellness/food/library"
       footer={<Button label="Save" icon="check" onPress={save} disabled={q <= 0 || tooMuch} testID="save-food" />}>
       <View style={{ alignItems: 'center', gap: 18 }}>
-        <ArtTile art={food.art} size={156} />
+        <View style={{ alignItems: 'center', gap: 8 }}>
+          <Photo art={food.art} size={200} />
+          {food.near ? <T v="small">The photo shows a similar food.</T> : null}
+        </View>
         <T v="figure">{totals.kcal == null ? 'No calorie data' : `${formatNumber(totals.kcal, 0)} kcal`}</T>
       </View>
       <Macros n={totals} />

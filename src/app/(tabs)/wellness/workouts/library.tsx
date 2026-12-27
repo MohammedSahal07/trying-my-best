@@ -4,7 +4,6 @@ import { View } from 'react-native';
 import type { ExerciseGroup } from '@/core/types';
 import { CustomExerciseSheet } from '@/features/wellness/CustomExerciseSheet';
 import { pick } from '@/features/wellness/pick';
-import { ArtTile } from '@/features/wellness/Tile';
 import { useWorkouts } from '@/features/wellness/useWellness';
 import { groupLabel, GROUPS, searchExercises, useExercises, type Exercise } from '@/library/exercises';
 import { POPULAR_EXERCISES, usualFirst } from '@/library/popular';
@@ -15,6 +14,7 @@ import { formatNumber, plural } from '@/ui/format';
 import { useLayout } from '@/ui/layout';
 import { ListScreen } from '@/ui/ListScreen';
 import { Loading } from '@/ui/Loading';
+import { Photo } from '@/ui/Photo';
 import { Empty, Row, useGoBack } from '@/ui/Screen';
 import { SearchField } from '@/ui/SearchField';
 import { T } from '@/ui/T';
@@ -96,7 +96,7 @@ export default function ExerciseLibrary() {
       keyOf={(e) => e.id}
       renderItem={(e) => (
         <Row
-          left={<ArtTile art={e.art} />}
+          left={<Photo art={e.art} />}
           title={e.name}
           note={[groupLabel(e.group), e.equipment, e.custom && 'Your own'].filter(Boolean).join(', ')}
           onPress={() => choose(e)}

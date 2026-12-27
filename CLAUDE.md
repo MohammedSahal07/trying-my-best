@@ -11,6 +11,7 @@ An Expo (SDK 58), React Native and TypeScript app for iPhone, Android and the we
 | `npm run build:web`, `npm run serve` | Finished website in `dist/`, shown on port 8080                                                                     |
 | `npm run build:android`              | `TryingMyBest.apk`. Needs the Android SDK                                                                           |
 | `npm run build:data`                 | Rebuilds the food, exercise and icon files from `data/`                                                             |
+| `python3 scripts/build-photos.py`    | Rebuilds the photos in `public/photos/` from `data/photos.json`. Needs `pip install Pillow opencv-python-headless`  |
 | `npm run test:browser`               | Uses the app like a person, on phone and desktop sizes. `APP_URL` chooses the address, `ONLY="words"` runs one part |
 | `npm run test:offline`               | Installing, offline use, backups and updates. Needs `dist/`                                                         |
 | `npm run test:sync`                  | Two devices with a real Postgres, GoTrue and PostgREST. Needs Docker, see `tests/sync/run.sh`                       |
@@ -31,6 +32,15 @@ Android notes: the build needs Java 17. `npm run build:android` starts from a cl
 - `scripts/`, `.github/workflows/` building and publishing
 
 A file that ends in `.web.ts(x)` replaces the file of the same name in browsers. Do not give a JSON file the same base name as a TypeScript file next to it, because Metro mixes them up.
+
+## How photos work
+
+- Every food and exercise shows a real photo of an object, through `<Photo art="name" />` (`src/ui/Photo.tsx`, and `Photo.web.tsx` in browsers).
+- `data/photos.json` holds one line per photo: where the original is, who made it, and how it is cropped or cleaned. The name is lower case words with hyphens (for example `rice-white`). `scripts/build-photos.py` makes two WebP files from it: `public/photos/small/<name>.webp` (160 px, for lists) and `public/photos/large/<name>.webp` (480 px, for one item). It also writes the credits and the list for the phone apps.
+- `data/food-photos.mjs` chooses the photo of each food with word rules. A `~` means that the photo shows a similar food, and the food's page then says so. Exercises get theirs in `scripts/build-exercises.mjs` and `data/activities.mjs`.
+- To add or change a photo: edit `data/photos.json`, run `python3 scripts/build-photos.py <name>`, look at the result, then `npm run build:data` and `npm run check`.
+- Saved records keep the name of their photo. Never remove or rename one without adding the old name to `src/library/photo-aliases.json`.
+- In browsers a photo loads when it is about to be seen. The service worker saves all small photos for offline use, and a large one once it has been opened. Photos have their own cache, so an update of the app does not download them again.
 
 ## How saving works
 
@@ -60,7 +70,7 @@ A file that ends in `.web.ts(x)` replaces the file of the same name in browsers.
 
 - The food list is halal only, and the app shows no halal switch or label. Leave out anything whose status cannot be checked: meat, restaurant food, branded products, rennet cheese.
 - Never invent nutrition numbers. Missing values stay empty and are shown as "No data". Dishes and calories used are labelled as estimates.
-- No pictures of people in any style, and no brands or logos.
+- Pictures show food and objects only: no people, body parts, silhouettes, animals or any other living being, and no brands or logos. Food photos show no meat or alcohol, also not in the background.
 - Do not claim that a library is complete.
 
 **Privacy and cost**

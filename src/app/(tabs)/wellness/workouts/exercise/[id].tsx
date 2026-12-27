@@ -5,13 +5,13 @@ import { relativeDay } from '@/core/dates';
 import { removeRecord } from '@/data/actions';
 import { CustomExerciseSheet } from '@/features/wellness/CustomExerciseSheet';
 import { pick } from '@/features/wellness/pick';
-import { ArtTile } from '@/features/wellness/Tile';
 import { useWorkouts } from '@/features/wellness/useWellness';
 import { itemFacts } from '@/features/wellness/WorkoutList';
 import { groupLabel, loadHow, useExercises } from '@/library/exercises';
 import { Button } from '@/ui/Button';
 import { toast } from '@/ui/feedback';
 import { Loading } from '@/ui/Loading';
+import { Photo } from '@/ui/Photo';
 import { List, Row, Screen, Section, useGoBack } from '@/ui/Screen';
 import { T } from '@/ui/T';
 
@@ -71,7 +71,7 @@ export default function ExercisePage() {
         />
       }>
       <View style={{ alignItems: 'center' }}>
-        <ArtTile art={ex.art} size={176} />
+        <Photo art={ex.art} size={200} />
       </View>
       {ex.muscles?.length ? (
         <Section title="Muscles" gap={4}>

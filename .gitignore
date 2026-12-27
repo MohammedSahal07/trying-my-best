@@ -44,3 +44,6 @@ yarn-error.*
 
 # finished Android app
 *.apk
+
+# Original photos downloaded by scripts/build-photos.py
+.photo-cache/

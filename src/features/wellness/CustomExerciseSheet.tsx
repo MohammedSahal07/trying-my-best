@@ -8,7 +8,8 @@ import { Chip } from '@/ui/Chip';
 import { toast } from '@/ui/feedback';
 import { Labelled, TextField } from '@/ui/Field';
 import { tick } from '@/ui/haptics';
-import { Art } from '@/ui/Icon';
+import { Photo } from '@/ui/Photo';
+import { photoName } from '@/ui/photo-name';
 import { Sheet } from '@/ui/Sheet';
 import { Tap } from '@/ui/Tap';
 import { color, radius } from '@/ui/theme';
@@ -30,9 +31,8 @@ const PICTURES = [
   'running-shoe',
   'treadmill',
   'bicycle',
-  'rower',
   'stairs',
-  'swim-lane',
+  'swimming-pool',
   'boxing-glove',
   'soccer-ball',
   'racket',
@@ -69,7 +69,7 @@ function Inner({
 }) {
   const [name, setName] = useState(existing?.name ?? first);
   const [group, setGroup] = useState<ExerciseGroup>(existing?.group ?? 'strength');
-  const [art, setArt] = useState(existing?.art);
+  const [art, setArt] = useState(existing && photoName(existing.art));
   const [notes, setNotes] = useState(existing?.notes ?? '');
   const picture = art ?? GROUPS.find((g) => g.id === group)!.art;
   const save = () => {
@@ -120,8 +120,8 @@ function Inner({
                 tick();
                 setArt(p);
               }}
-              style={[styles.picture, p === picture && { borderColor: color.black, backgroundColor: '#FFFFFF' }]}>
-              <Art name={p} size={32} />
+              style={[styles.picture, p === picture && { borderColor: color.black }]}>
+              <Photo art={p} size={48} />
             </Tap>
           ))}
         </View>
@@ -141,10 +141,9 @@ function Inner({
 const styles = StyleSheet.create({
   pictures: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   picture: {
-    width: 54,
-    height: 54,
-    borderRadius: radius.m,
-    backgroundColor: color.wash,
+    width: 58,
+    height: 58,
+    borderRadius: radius.m + 3,
     borderWidth: 2,
     borderColor: 'transparent',
     alignItems: 'center',

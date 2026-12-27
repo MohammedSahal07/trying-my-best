@@ -3,11 +3,11 @@
  * offers updates, and gives back a saved backup. Needs a finished website: npm run build:web
  */
 import { spawn } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const PORT = 8095;
+const PORT = Number(process.env.TEST_PORT ?? 8095);
 const BASE = process.env.BASE_PATH ?? '';
 process.env.APP_URL = `http://localhost:${PORT}${BASE}`;
 const { chromium, finish, helpers, result, SIZES, watch } = await import('./lib.mjs');
@@ -71,6 +71,18 @@ try {
   await h.press('Install the app');
   check('the install button opens the browser’s own question', await page.evaluate(() => window.asked === true));
 
+  const photos = () =>
+    page.evaluate(async () => {
+      const name = (await caches.keys()).find((k) => k.startsWith('trying-my-best-photos-'));
+      const all = await (await caches.open(name)).keys();
+      return [all.filter((r) => r.url.includes('/small/')).length, all.filter((r) => r.url.includes('/large/')).length];
+    });
+  equal('all small photos are saved, and no large ones yet', await photos(), [readdirSync(join(site, 'photos/small')).length, 0]);
+  await h.go('/wellness/food/item/usda:09003');
+  await page.waitForFunction(() => document.querySelector('[data-photo="apple"] img[src*="/large/"]')?.naturalWidth === 480);
+  await h.settle();
+  equal('a large photo is saved once it was opened', (await photos())[1], 1);
+
   server.kill();
   await page.waitForTimeout(300);
   await h.go('/deen/salah');
@@ -78,8 +90,20 @@ try {
   await h.tap('fajr-jamaah');
   await h.go('/wellness/food/library');
   check('the food library works without internet', await h.see(/^1,\d+ items/));
+  await h.settle(600);
+  const widths = (name) =>
+    page
+      .locator(`[data-photo${name ? `="${name}"` : ''}]:visible img:visible`)
+      .evaluateAll((all) => all.map((i) => i.naturalWidth));
+  const listed = (await widths()).slice(0, 6);
+  equal('with its photos', listed, Array(6).fill(160));
+  await h.go('/wellness/food/item/usda:09003');
+  await h.settle();
+  equal('an opened food keeps its large photo', await widths('apple'), [160, 480]);
   await h.go('/wellness/workouts/exercise/ex:barbell-squat');
   check('and so do the exercise steps', await h.see('How to do it'));
+  await h.settle();
+  equal('a page that is new to the device shows the small photo', await widths('barbell'), [160]);
   await context.close();
 
   ({ context, page, h } = await open());
@@ -125,7 +149,13 @@ try {
   check('a new version is offered', await h.see('A new version of the app is ready.', 9000));
   await Promise.all([page.waitForEvent('load'), h.press('Update')]);
   await h.settle(500);
-  equal('and only the new copy stays', await page.evaluate(() => caches.keys()), ['trying-my-best-000000000000']);
+  const kept = await page.evaluate(() => caches.keys());
+  equal(
+    'and only the new copy stays',
+    kept.filter((k) => !k.includes('photos')),
+    ['trying-my-best-000000000000']
+  );
+  equal('with the photos that were already there', [kept.length, (await photos())[1] >= 1], [2, true]);
   await context.close();
 } catch (e) {
   check('finished', false, e.message.split('\n').slice(0, 4).join(' '));

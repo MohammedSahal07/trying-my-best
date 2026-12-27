@@ -6,6 +6,7 @@ ios
 package-lock.json
 data/sources
 src/library/*.json
-src/ui/art-data.ts
+src/ui/photo-files.ts
+data/photos.json
 src/ui/icon-data.ts
 AGENTS.md

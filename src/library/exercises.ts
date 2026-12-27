@@ -28,7 +28,7 @@ export const GROUPS: { id: ExerciseGroup; label: string; art: string }[] = [
   { id: 'walking', label: 'Walking', art: 'running-shoe' },
   { id: 'running', label: 'Running', art: 'stopwatch' },
   { id: 'cycling', label: 'Cycling', art: 'bicycle' },
-  { id: 'swimming', label: 'Swimming', art: 'swim-lane' },
+  { id: 'swimming', label: 'Swimming', art: 'swimming-pool' },
   { id: 'stretching', label: 'Stretching', art: 'mat' },
   { id: 'mobility', label: 'Mobility', art: 'foam-roller' },
   { id: 'sports', label: 'Sports', art: 'soccer-ball' },

@@ -18,6 +18,7 @@ type Row = {
   places?: string[];
   estimate?: boolean;
   made?: string[];
+  near?: boolean;
 };
 
 /** One way to measure a food, with the nutrients in exactly one of it. */
@@ -36,6 +37,8 @@ export type Food = {
   estimate: boolean;
   made?: string[];
   custom?: boolean;
+  /** The photo shows a similar food, because no licensed photo of this one was found. */
+  near?: boolean;
 };
 
 export const FOOD_CATEGORIES = [
@@ -91,6 +94,7 @@ function fromRow(r: Row): Food {
     words: r.words,
     places: r.places,
     made: r.made,
+    near: r.near,
     estimate: r.estimate ?? false,
     units: [...r.portions.map(([label, grams]) => unit(label, grams)), { ...unit(GRAMS, 1), one: exact(per100) }],
   };
@@ -130,7 +134,7 @@ export function useFoods(): { all: Food[] | null; failed: boolean; retry: () => 
           id,
           name: c.name,
           category: c.drink ? 'Drinks' : 'My own foods',
-          art: c.drink ? 'cup-with-straw' : 'fork-and-knife-with-plate',
+          art: c.drink ? 'water' : 'place-setting',
           units: [{ key: 'own', label: c.servingLabel, grams: c.servingGrams, one: c.perServing }],
           per100: null,
           estimate: false,
