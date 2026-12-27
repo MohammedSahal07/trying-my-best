@@ -17,6 +17,8 @@ An Expo (SDK 58), React Native and TypeScript app for iPhone, Android and the we
 
 The browser tests need Playwright (`npm install --no-save playwright && npx playwright install chromium`).
 
+Android notes: the build needs Java 17. `npm run build:android` starts from a clean `android/` folder on purpose, because Gradle does not notice when only the `EXPO_PUBLIC_*` values change. Never edit `android/` by hand, it is made from `app.config.ts`. Wrap new full-page layouts in `Screen`, `ListScreen` or `KeyboardSpace`, so the phone keyboard never covers a Save button.
+
 ## Where things are
 
 - `src/app/` screens and routes. `(tabs)/deen`, `(tabs)/wellness`, `(tabs)/account`

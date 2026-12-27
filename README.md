@@ -143,7 +143,7 @@ Good to know:
 
 In **Account and settings** you can:
 
-- **Save a backup**: one file with all your records. Keep it somewhere private, because anyone who opens the file can read it.
+- **Save a backup**: one file with all your records. On a computer it goes to your Downloads folder. In the Android app the share menu opens, so you can choose where to keep it, for example Google Drive. Keep it somewhere private, because anyone who opens the file can read it.
 - **Restore a backup**: bring the records back, also on another device.
 - **Delete all my records** or **Delete my account**.
 
