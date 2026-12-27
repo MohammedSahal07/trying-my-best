@@ -14,11 +14,7 @@ const WALK_LIMITS = [2.5, 7.2] as const;
 const RUN_LIMITS = [6.5, 24] as const;
 
 /** MET from pace on level ground, using the ACSM metabolic equations. */
-export function metFromPace(
-  group: ExerciseGroup,
-  distanceKm: number | undefined,
-  minutes: number | undefined
-): number | null {
+export function metFromPace(group: ExerciseGroup, distanceKm: number | undefined, minutes: number | undefined): number | null {
   if (!distanceKm || !minutes) return null;
   const kmh = distanceKm / (minutes / 60);
   const metresPerMinute = (kmh * 1000) / 60;

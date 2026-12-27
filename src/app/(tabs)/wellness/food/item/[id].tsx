@@ -27,7 +27,11 @@ export default function FoodPage() {
   if (!food) {
     return (
       <Screen title="Food" back="/wellness/food/library">
-        {all ? <T>This food is not in the library any more.</T> : <Loading what="The food library" failed={failed} retry={retry} />}
+        {all ? (
+          <T>This food is not in the library any more.</T>
+        ) : (
+          <Loading what="The food library" failed={failed} retry={retry} />
+        )}
       </Screen>
     );
   }
@@ -113,14 +117,21 @@ function Inner({ food }: { food: Food }) {
       {food.made ? (
         <Note>
           <T v="small">
-            Estimate for a home-cooked version, worked out from: {food.made.join(', ').toLowerCase()}. Recipes differ, so your dish can have more or less.
+            Estimate for a home-cooked version, worked out from: {food.made.join(', ').toLowerCase()}. Recipes differ, so your
+            dish can have more or less.
           </T>
         </Note>
       ) : food.custom ? (
         <View style={{ gap: 12 }}>
           <T v="small">You entered these numbers.</T>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Button kind="secondary" icon="pencil-simple" label="Edit" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/wellness/food/own', params: { id: food.id } })} />
+            <Button
+              kind="secondary"
+              icon="pencil-simple"
+              label="Edit"
+              style={{ flex: 1 }}
+              onPress={() => router.push({ pathname: '/wellness/food/own', params: { id: food.id } })}
+            />
             <Button
               kind="danger"
               icon="trash"

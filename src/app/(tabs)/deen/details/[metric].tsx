@@ -30,7 +30,8 @@ import { hue, prayerHue, statusColor } from '@/ui/theme';
 export default function DeenDetails() {
   const { metric, prayer } = useLocalSearchParams<{ metric: string; prayer?: string }>();
   if (metric === 'salah') return <SalahDetails first={PRAYERS.find((p) => p.id === prayer)?.id} />;
-  if (metric === 'reading' || metric === 'listening') return <QuranDetails key={metric} type={metric === 'reading' ? 'read' : 'listen'} />;
+  if (metric === 'reading' || metric === 'listening')
+    return <QuranDetails key={metric} type={metric === 'reading' ? 'read' : 'listen'} />;
   if (metric === 'dhikr' || metric === 'dua') return <TallyDetails key={metric} type={metric} />;
   return <CommitmentDetails />;
 }
@@ -42,11 +43,17 @@ function SalahDetails({ first }: { first?: PrayerId }) {
   const router = useRouter();
   const counts = only ? s.byPrayer[only] : s.counts;
   const order = ['jamaah', 'alone', 'qada', 'missed', 'none'] as const;
-  const names = { ...Object.fromEntries(STATUSES.map((x) => [x.id, x.label])), none: 'Not recorded' } as Record<(typeof order)[number], string>;
+  const names = { ...Object.fromEntries(STATUSES.map((x) => [x.id, x.label])), none: 'Not recorded' } as Record<
+    (typeof order)[number],
+    string
+  >;
   const prayed = counts.alone + counts.jamaah + counts.qada;
 
   return (
-    <Screen title="Salah records" back="/deen" right={<Button size="s" label="Record" icon="plus" onPress={() => router.push('/deen/salah')} />}>
+    <Screen
+      title="Salah records"
+      back="/deen"
+      right={<Button size="s" label="Record" icon="plus" onPress={() => router.push('/deen/salah')} />}>
       <RangePicker range={range} onChange={setRange} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} role="radiogroup" aria-label="Prayer">
         <Chip role="radio" label="All five" on={!only} onPress={() => setOnly(undefined)} />
@@ -90,7 +97,10 @@ function SalahDetails({ first }: { first?: PrayerId }) {
                       {c.jamaah} in jama’ah, {c.alone} alone, {c.qada} as qada
                     </T>
                   </View>
-                  <SplitBar label={`${p.name}: ${order.map((k) => `${names[k]} ${c[k]}`).join(', ')}`} parts={order.map((k) => ({ key: k, value: c[k], color: statusColor[k] }))} />
+                  <SplitBar
+                    label={`${p.name}: ${order.map((k) => `${names[k]} ${c[k]}`).join(', ')}`}
+                    parts={order.map((k) => ({ key: k, value: c[k], color: statusColor[k] }))}
+                  />
                 </View>
               );
             })}
@@ -135,20 +145,38 @@ function QuranDetails({ type }: { type: 'read' | 'listen' }) {
   const entries = useQuranEntries(type);
   const items = useMemo(() => inRange(entries, range), [entries, range]);
   const h = type === 'read' ? hue.reading : hue.listening;
-  const byDay = useMemo(() => new Map(groupByDate(entries).map(([d, l]) => [d, l.reduce((n, e) => n + e.minutes, 0)])), [entries]);
+  const byDay = useMemo(
+    () => new Map(groupByDate(entries).map(([d, l]) => [d, l.reduce((n, e) => n + e.minutes, 0)])),
+    [entries]
+  );
   const max = Math.max(1, ...items.map((i) => byDay.get(i.date) ?? 0));
   const total = items.reduce((n, e) => n + e.minutes, 0);
   const days = new Set(items.map((i) => i.date)).size;
   const buckets = bucketsFor(range, weekStart);
   const word = type === 'read' ? 'reading' : 'listening';
   return (
-    <Screen title={type === 'read' ? 'Qur’an reading' : 'Qur’an listening'} back="/deen" right={<Button size="s" label="Record" icon="plus" onPress={() => router.push('/deen/quran')} />}>
+    <Screen
+      title={type === 'read' ? 'Qur’an reading' : 'Qur’an listening'}
+      back="/deen"
+      right={<Button size="s" label="Record" icon="plus" onPress={() => router.push('/deen/quran')} />}>
       <RangePicker range={range} onChange={setRange} />
       <View style={{ gap: 4 }}>
         <T v="figure">{items.length ? formatMinutes(total) : 'Not recorded'}</T>
-        <T>{items.length ? `You recorded ${word} time on ${plural(days, 'day')}. That is about ${formatMinutes(total / days)} on each of those days.` : `No ${word} time saved for these dates.`}</T>
+        <T>
+          {items.length
+            ? `You recorded ${word} time on ${plural(days, 'day')}. That is about ${formatMinutes(total / days)} on each of those days.`
+            : `No ${word} time saved for these dates.`}
+        </T>
       </View>
-      {items.length ? <BarChart name={`${word} minutes`} buckets={buckets} values={perBucket(items, (e) => e.minutes, buckets)} hue={h} unit="min" /> : null}
+      {items.length ? (
+        <BarChart
+          name={`${word} minutes`}
+          buckets={buckets}
+          values={perBucket(items, (e) => e.minutes, buckets)}
+          hue={h}
+          unit="min"
+        />
+      ) : null}
       <Section title="Calendar">
         <RecordCalendar
           range={range}
@@ -186,13 +214,28 @@ function TallyDetails({ type }: { type: TallyType }) {
   const buckets = bucketsFor(range, weekStart);
   const nameOf = (id: string) => list.find((i) => i.id === id)?.name ?? 'Deleted item';
   return (
-    <Screen title={`${w.title} records`} back="/deen" right={<Button size="s" label="Record" icon="plus" onPress={() => router.push(`/deen/${type}`)} />}>
+    <Screen
+      title={`${w.title} records`}
+      back="/deen"
+      right={<Button size="s" label="Record" icon="plus" onPress={() => router.push(`/deen/${type}`)} />}>
       <RangePicker range={range} onChange={setRange} />
       <View style={{ gap: 4 }}>
         <T v="figure">{items.length ? formatNumber(total) : 'Not recorded'}</T>
-        <T>{items.length ? `Counted on ${plural(new Set(items.map((i) => i.date)).size, 'day')}.` : 'Nothing counted for these dates.'}</T>
+        <T>
+          {items.length
+            ? `Counted on ${plural(new Set(items.map((i) => i.date)).size, 'day')}.`
+            : 'Nothing counted for these dates.'}
+        </T>
       </View>
-      {items.length ? <BarChart name={`${w.title} counts`} buckets={buckets} values={perBucket(items, (e) => e.count, buckets)} hue={w.hue} unit="times" /> : null}
+      {items.length ? (
+        <BarChart
+          name={`${w.title} counts`}
+          buckets={buckets}
+          values={perBucket(items, (e) => e.count, buckets)}
+          hue={w.hue}
+          unit="times"
+        />
+      ) : null}
       {list.length ? (
         <Section title="By item" gap={4}>
           <List>
@@ -265,7 +308,10 @@ function CommitmentDetails() {
     return !r ? null : r.kept ? hue[k].solid : '#3A3A40';
   };
   return (
-    <Screen title="Personal Commitments" back="/deen" right={<Button size="s" label="Record" icon="plus" onPress={() => router.push('/deen/commitments')} />}>
+    <Screen
+      title="Personal Commitments"
+      back="/deen"
+      right={<Button size="s" label="Record" icon="plus" onPress={() => router.push('/deen/commitments')} />}>
       <RangePicker range={range} onChange={setRange} />
       {COMMITMENTS.map(({ key, name }, i) => {
         const s = c[key];

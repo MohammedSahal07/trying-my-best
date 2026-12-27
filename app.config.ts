@@ -42,10 +42,7 @@ const config: ExpoConfig = {
     'expo-sqlite',
     'expo-font',
     'expo-sharing',
-    [
-      'expo-splash-screen',
-      { image: './assets/splash-icon.png', imageWidth: 180, backgroundColor: '#FFFFFF' },
-    ],
+    ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 180, backgroundColor: '#FFFFFF' }],
   ],
   experiments: { baseUrl: basePath, typedRoutes: true },
 };

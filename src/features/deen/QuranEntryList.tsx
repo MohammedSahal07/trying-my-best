@@ -23,12 +23,22 @@ export function QuranEntryList({ items }: { items: Entry[] }) {
         {items.slice(0, shown).map((e) => (
           <Row
             key={e.id}
-            left={<Badge icon={e.type === 'read' ? 'book-open-text' : 'headphones'} hue={e.type === 'read' ? hue.reading : hue.listening} size={38} />}
+            left={
+              <Badge
+                icon={e.type === 'read' ? 'book-open-text' : 'headphones'}
+                hue={e.type === 'read' ? hue.reading : hue.listening}
+                size={38}
+              />
+            }
             title={formatMinutes(e.minutes)}
             note={relativeDay(e.date)}
             right={
               <View style={{ flexDirection: 'row' }}>
-                <IconButton icon="pencil-simple" label={`Edit ${formatMinutes(e.minutes)}, ${relativeDay(e.date)}`} onPress={() => setEditing(e)} />
+                <IconButton
+                  icon="pencil-simple"
+                  label={`Edit ${formatMinutes(e.minutes)}, ${relativeDay(e.date)}`}
+                  onPress={() => setEditing(e)}
+                />
                 <IconButton
                   icon="trash"
                   label={`Delete ${formatMinutes(e.minutes)}, ${relativeDay(e.date)}`}
@@ -66,7 +76,16 @@ function EditSheet({ entry, onClose }: { entry: Entry | null; onClose: () => voi
           }}
         />
       }>
-      <NumberField label="Minutes" value={minutes} onChange={(t) => setMinutes(t.slice(0, 4))} steps={5} big unit="min" error={n > 1440 ? 'A day has 1,440 minutes.' : null} testID="edit-minutes" />
+      <NumberField
+        label="Minutes"
+        value={minutes}
+        onChange={(t) => setMinutes(t.slice(0, 4))}
+        steps={5}
+        big
+        unit="min"
+        error={n > 1440 ? 'A day has 1,440 minutes.' : null}
+        testID="edit-minutes"
+      />
       <DateField label="Date" value={date} onChange={setDate} max={today()} />
     </Sheet>
   );

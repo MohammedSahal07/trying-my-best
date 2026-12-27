@@ -32,10 +32,7 @@ export const storage: RecordStorage = {
   persistent: true,
   async load(space) {
     const db = await open();
-    const rows = await db.getAllAsync<Row>(
-      'SELECT id, kind, data, updated_at, dirty FROM records WHERE space = ?',
-      space
-    );
+    const rows = await db.getAllAsync<Row>('SELECT id, kind, data, updated_at, dirty FROM records WHERE space = ?', space);
     return rows.map((r) => ({
       id: r.id,
       kind: r.kind,

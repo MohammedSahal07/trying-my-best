@@ -73,7 +73,25 @@ function Circles({ range }: { range: Range }) {
   );
 }
 
-function Circle({ art, label, count, days, note, h, href, testID }: { art: string; label: string; count: number; days: number; note: string; h: Hue; href: Href; testID: string }) {
+function Circle({
+  art,
+  label,
+  count,
+  days,
+  note,
+  h,
+  href,
+  testID,
+}: {
+  art: string;
+  label: string;
+  count: number;
+  days: number;
+  note: string;
+  h: Hue;
+  href: Href;
+  testID: string;
+}) {
   const router = useRouter();
   const { width } = useLayout();
   const size = Math.min(196, (width - 36 - 20) / 2);
@@ -102,7 +120,21 @@ function Circle({ art, label, count, days, note, h, href, testID }: { art: strin
   );
 }
 
-function NumberRow({ icon, h, title, value, note, href }: { icon: IconName; h: Hue; title: string; value: string | null; note?: string; href: Href }) {
+function NumberRow({
+  icon,
+  h,
+  title,
+  value,
+  note,
+  href,
+}: {
+  icon: IconName;
+  h: Hue;
+  title: string;
+  value: string | null;
+  note?: string;
+  href: Href;
+}) {
   const router = useRouter();
   return (
     <Row
@@ -121,8 +153,20 @@ function WorkoutNumbers({ range }: { range: Range }) {
   return (
     <Section title="Exercise" gap={4}>
       <List>
-        <NumberRow icon="timer" h={hue.workouts} title="Exercise time" value={t.minutes.total == null ? null : formatMinutes(t.minutes.total)} href="/wellness/details/minutes" />
-        <NumberRow icon="list-bullets" h={hue.workouts} title="Exercises logged" value={t.exercises ? formatNumber(t.exercises) : null} href="/wellness/details/exercises" />
+        <NumberRow
+          icon="timer"
+          h={hue.workouts}
+          title="Exercise time"
+          value={t.minutes.total == null ? null : formatMinutes(t.minutes.total)}
+          href="/wellness/details/minutes"
+        />
+        <NumberRow
+          icon="list-bullets"
+          h={hue.workouts}
+          title="Exercises logged"
+          value={t.exercises ? formatNumber(t.exercises) : null}
+          href="/wellness/details/exercises"
+        />
         <NumberRow
           icon="repeat"
           h={hue.workouts}
@@ -131,8 +175,20 @@ function WorkoutNumbers({ range }: { range: Range }) {
           note={t.reps.total == null ? 'No reps entered' : plural(t.reps.total, 'rep')}
           href="/wellness/details/sets"
         />
-        <NumberRow icon="footprints" h={hue.walking} title="Walking distance" value={t.walkingKm.total == null ? null : formatKm(t.walkingKm.total)} href="/wellness/details/walking" />
-        <NumberRow icon="sneaker-move" h={hue.running} title="Running distance" value={t.runningKm.total == null ? null : formatKm(t.runningKm.total)} href="/wellness/details/running" />
+        <NumberRow
+          icon="footprints"
+          h={hue.walking}
+          title="Walking distance"
+          value={t.walkingKm.total == null ? null : formatKm(t.walkingKm.total)}
+          href="/wellness/details/walking"
+        />
+        <NumberRow
+          icon="sneaker-move"
+          h={hue.running}
+          title="Running distance"
+          value={t.runningKm.total == null ? null : formatKm(t.runningKm.total)}
+          href="/wellness/details/running"
+        />
         <NumberRow
           icon="fire"
           h={hue.workouts}
@@ -200,7 +256,9 @@ function TimeChart({ range }: { range: Range }) {
           key={type}
           name={time ? 'Exercise minutes' : 'Calories eaten'}
           buckets={buckets}
-          values={time ? perBucket(workouts, (w) => workoutMinutes(w)!, buckets) : perBucket(food, (f) => f.totals.kcal!, buckets)}
+          values={
+            time ? perBucket(workouts, (w) => workoutMinutes(w)!, buckets) : perBucket(food, (f) => f.totals.kcal!, buckets)
+          }
           hue={time ? hue.workouts : hue.food}
           unit={time ? 'min' : 'kcal'}
         />
@@ -221,7 +279,11 @@ function Options() {
   const tiles = [
     {
       label: 'Workouts',
-      note: draft ? 'You have an unsaved workout' : workoutsToday ? `${plural(workoutsToday, 'workout')} today` : 'Log exercise and search the library',
+      note: draft
+        ? 'You have an unsaved workout'
+        : workoutsToday
+          ? `${plural(workoutsToday, 'workout')} today`
+          : 'Log exercise and search the library',
       art: ['running-shoe', 'dumbbell', 'bicycle'],
       h: hue.workouts,
       href: '/wellness/workouts' as Href,
@@ -264,8 +326,20 @@ function Options() {
         ))}
       </View>
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Button label="Log a workout" icon="plus" style={{ flex: 1, paddingHorizontal: 12 }} onPress={() => router.push('/wellness/workouts/log')} testID="quick-workout" />
-        <Button label="Add food" icon="plus" style={{ flex: 1, paddingHorizontal: 12 }} onPress={() => router.push('/wellness/food/library')} testID="quick-food" />
+        <Button
+          label="Log a workout"
+          icon="plus"
+          style={{ flex: 1, paddingHorizontal: 12 }}
+          onPress={() => router.push('/wellness/workouts/log')}
+          testID="quick-workout"
+        />
+        <Button
+          label="Add food"
+          icon="plus"
+          style={{ flex: 1, paddingHorizontal: 12 }}
+          onPress={() => router.push('/wellness/food/library')}
+          testID="quick-food"
+        />
       </View>
     </Section>
   );

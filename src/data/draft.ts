@@ -88,7 +88,10 @@ export function addToDraft(item: Pick<DraftItem, 'exerciseId' | 'name' | 'group'
   const d = useDraft.getState().draft!;
   put({
     ...d,
-    items: [...d.items, { ...item, key: newKey(), minutes: '', km: '', effort: 'moderate', sets: sets ? [{ reps: '', kg: '' }] : [] }],
+    items: [
+      ...d.items,
+      { ...item, key: newKey(), minutes: '', km: '', effort: 'moderate', sets: sets ? [{ reps: '', kg: '' }] : [] },
+    ],
   });
 }
 

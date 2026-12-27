@@ -103,7 +103,12 @@ export default function LogWorkout() {
       }
       footer={
         draft.items.length ? (
-          <Button label={draft.editing ? 'Save changes' : 'Save workout'} onPress={save} disabled={tooShort || tooLong} testID="save-workout" />
+          <Button
+            label={draft.editing ? 'Save changes' : 'Save workout'}
+            onPress={save}
+            disabled={tooShort || tooLong}
+            testID="save-workout"
+          />
         ) : undefined
       }>
       <DateField label="Date" value={draft.date} onChange={(date) => changeDraft({ date })} max={today()} />
@@ -121,11 +126,26 @@ export default function LogWorkout() {
               </Animated.View>
             ))}
           </View>
-          <Button kind="secondary" icon="plus" label="Add another exercise" onPress={() => router.push('/wellness/workouts/library?pick=1')} testID="add-exercise" />
+          <Button
+            kind="secondary"
+            icon="plus"
+            label="Add another exercise"
+            onPress={() => router.push('/wellness/workouts/library?pick=1')}
+            testID="add-exercise"
+          />
         </Section>
       ) : (
-        <Empty icon="barbell" hue={hue.workouts} title="What did you do?" body="Choose from the library, or add your own exercise.">
-          <Button icon="plus" label="Add an exercise" onPress={() => router.push('/wellness/workouts/library?pick=1')} testID="add-exercise" />
+        <Empty
+          icon="barbell"
+          hue={hue.workouts}
+          title="What did you do?"
+          body="Choose from the library, or add your own exercise.">
+          <Button
+            icon="plus"
+            label="Add an exercise"
+            onPress={() => router.push('/wellness/workouts/library?pick=1')}
+            testID="add-exercise"
+          />
         </Empty>
       )}
 
@@ -139,24 +159,56 @@ export default function LogWorkout() {
             steps={5}
             placeholder={own ? formatNumber(own) : '0'}
             testID="total-minutes"
-            hint={own ? `Your exercises add up to ${formatMinutes(own)}. Fill this in only if the whole workout took longer.` : 'Optional. The time for the whole workout.'}
-            error={tooShort ? `This is shorter than your exercises, which add up to ${formatMinutes(own)}.` : tooLong ? 'A day has 1,440 minutes.' : null}
+            hint={
+              own
+                ? `Your exercises add up to ${formatMinutes(own)}. Fill this in only if the whole workout took longer.`
+                : 'Optional. The time for the whole workout.'
+            }
+            error={
+              tooShort
+                ? `This is shorter than your exercises, which add up to ${formatMinutes(own)}.`
+                : tooLong
+                  ? 'A day has 1,440 minutes.'
+                  : null
+            }
           />
-          <TextField label="Notes" value={draft.notes} onChangeText={(notes) => changeDraft({ notes })} multiline maxLength={1000} placeholder="Only you can see this" testID="workout-notes" />
+          <TextField
+            label="Notes"
+            value={draft.notes}
+            onChangeText={(notes) => changeDraft({ notes })}
+            multiline
+            maxLength={1000}
+            placeholder="Only you can see this"
+            testID="workout-notes"
+          />
           {kcal != null ? (
             <Note icon="fire">
               <T v="label">About {formatNumber(kcal, 0)} kcal used</T>
               <T v="small">
-                An estimate from your weight ({formatNumber(weightKg!)} kg), your time and published average values. Your real number can be quite different.
+                An estimate from your weight ({formatNumber(weightKg!)} kg), your time and published average values. Your real
+                number can be quite different.
               </T>
-              <Button size="s" kind="secondary" label="Change my weight" onPress={() => setWeight(true)} style={{ alignSelf: 'flex-start' }} />
+              <Button
+                size="s"
+                kind="secondary"
+                label="Change my weight"
+                onPress={() => setWeight(true)}
+                style={{ alignSelf: 'flex-start' }}
+              />
             </Note>
           ) : !weightKg && hasTime ? (
             <Note icon="fire">
               <T v="small" color={color.body}>
                 Add your body weight to see an estimate of the calories used. This is optional.
               </T>
-              <Button size="s" kind="secondary" label="Add my weight" onPress={() => setWeight(true)} style={{ alignSelf: 'flex-start' }} testID="add-weight" />
+              <Button
+                size="s"
+                kind="secondary"
+                label="Add my weight"
+                onPress={() => setWeight(true)}
+                style={{ alignSelf: 'flex-start' }}
+                testID="add-weight"
+              />
             </Note>
           ) : null}
         </>
@@ -222,12 +274,33 @@ function ItemCard({ item, kcal }: { item: DraftItem; kcal?: number }) {
                 {i + 1}
               </T>
               <View style={{ flex: 1 }}>
-                <NumberField hideLabel label={`${item.name}, set ${i + 1}, reps`} value={s.reps} onChange={(reps) => changeSet(i, { reps: reps.slice(0, 4) })} testID={`reps-${i}`} placeholder="–" />
+                <NumberField
+                  hideLabel
+                  label={`${item.name}, set ${i + 1}, reps`}
+                  value={s.reps}
+                  onChange={(reps) => changeSet(i, { reps: reps.slice(0, 4) })}
+                  testID={`reps-${i}`}
+                  placeholder="–"
+                />
               </View>
               <View style={{ flex: 1 }}>
-                <NumberField hideLabel decimal label={`${item.name}, set ${i + 1}, weight in kilograms`} value={s.kg} onChange={(kg) => changeSet(i, { kg })} testID={`kg-${i}`} placeholder="–" />
+                <NumberField
+                  hideLabel
+                  decimal
+                  label={`${item.name}, set ${i + 1}, weight in kilograms`}
+                  value={s.kg}
+                  onChange={(kg) => changeSet(i, { kg })}
+                  testID={`kg-${i}`}
+                  placeholder="–"
+                />
               </View>
-              <IconButton icon="x" size={36} iconSize={16} label={`Remove set ${i + 1}`} onPress={() => set({ sets: item.sets.filter((_, n) => n !== i) })} />
+              <IconButton
+                icon="x"
+                size={36}
+                iconSize={16}
+                label={`Remove set ${i + 1}`}
+                onPress={() => set({ sets: item.sets.filter((_, n) => n !== i) })}
+              />
             </View>
           ))}
         </View>
@@ -239,7 +312,9 @@ function ItemCard({ item, kcal }: { item: DraftItem; kcal?: number }) {
           icon="plus"
           label={item.sets.length ? 'Add a set' : 'Add sets and reps'}
           testID="add-set"
-          onPress={() => set({ sets: [...item.sets, item.sets.length ? { ...item.sets[item.sets.length - 1] } : { reps: '', kg: '' }] })}
+          onPress={() =>
+            set({ sets: [...item.sets, item.sets.length ? { ...item.sets[item.sets.length - 1] } : { reps: '', kg: '' }] })
+          }
         />
       </View>
 
@@ -259,11 +334,7 @@ function ItemCard({ item, kcal }: { item: DraftItem; kcal?: number }) {
           </View>
         ) : null}
       </View>
-      {p ? (
-        <T v="small">
-          Average pace: {p} per km
-        </T>
-      ) : null}
+      {p ? <T v="small">Average pace: {p} per km</T> : null}
       {levels.length > 1 && !fromPace ? (
         <Labelled label="Effort" hint="Used only for the calorie estimate.">
           <Segmented label="Effort" options={levels} value={item.effort} onChange={(effort) => set({ effort })} />

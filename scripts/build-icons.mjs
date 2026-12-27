@@ -21,7 +21,9 @@ warning-circle info download-simple upload-simple sign-out arrow-counter-clockwi
 list-bullets chart-bar timer fire footprints sneaker-move path scales users-three user x-circle
 note-pencil envelope-simple lock-key eye eye-slash question arrows-clockwise fork-knife drop
 circle-dashed repeat house device-mobile desktop database
-`.trim().split(/\s+/);
+`
+  .trim()
+  .split(/\s+/);
 
 const WEIGHTS = ['regular', 'bold', 'duotone', 'fill'];
 const icons = {};
@@ -29,10 +31,7 @@ for (const name of PHOSPHOR) {
   icons[name] = {};
   for (const w of WEIGHTS) {
     const file = w === 'regular' ? name : `${name}-${w}`;
-    const svg = readFileSync(
-      new URL(`node_modules/@phosphor-icons/core/assets/${w}/${file}.svg`, root),
-      'utf8'
-    );
+    const svg = readFileSync(new URL(`node_modules/@phosphor-icons/core/assets/${w}/${file}.svg`, root), 'utf8');
     const paths = [...svg.matchAll(/<path d="([^"]+)"([^>]*)>/g)].map(([, d, rest]) =>
       /opacity="0.2"/.test(rest) ? { d, soft: true } : { d }
     );
@@ -63,7 +62,9 @@ pot-of-food potato pretzel red-apple rice-ball rice-cracker roasted-sweet-potato
 shallow-pan-of-food shaved-ice shortcake soft-ice-cream spaghetti steaming-bowl strawberry stuffed-flatbread
 sushi taco takeout-box tamale tangerine teacup-without-handle teapot tomato waffle
 watermelon herb seedling sheaf-of-rice fork-and-knife-with-plate droplet
-`.trim().split(/\s+/);
+`
+  .trim()
+  .split(/\s+/);
 
 const fluent = require('@iconify-json/fluent-emoji-flat/icons.json');
 const art = {};
@@ -75,7 +76,10 @@ for (const name of FLUENT) {
 const dir = new URL('assets/equipment/', root);
 for (const file of readdirSync(dir).filter((f) => f.endsWith('.svg'))) {
   const svg = readFileSync(new URL(file, dir), 'utf8');
-  art[file.replace('.svg', '')] = svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/\n\s*/g, '');
+  art[file.replace('.svg', '')] = svg
+    .replace(/^[\s\S]*?<svg[^>]*>/, '')
+    .replace(/<\/svg>\s*$/, '')
+    .replace(/\n\s*/g, '');
 }
 writeFileSync(
   new URL('src/ui/art-data.ts', root),

@@ -1,13 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, {
-  Easing,
-  ReduceMotion,
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import type { Bucket } from '@/core/dates';
 import { formatNumber } from './format';
 import { T } from './T';
@@ -58,11 +51,7 @@ export function BarChart({
   const at = picked != null && picked < buckets.length ? picked : null;
 
   return (
-    <View
-      style={{ gap: 6 }}
-      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-      role="group"
-      aria-label={name}>
+    <View style={{ gap: 6 }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)} role="group" aria-label={name}>
       <View style={styles.readout} aria-live="polite">
         {at != null ? (
           <T v="small" color={color.body}>
@@ -76,7 +65,10 @@ export function BarChart({
       <View style={{ height: height + 26, flexDirection: 'row' }}>
         <View style={{ flex: 1 }}>
           {ticks.map((t, i) => (
-            <View key={t} style={[styles.grid, { top: (i / 2) * height, right: 38 }, t === 0 && { backgroundColor: '#C4C4CC' }]} />
+            <View
+              key={t}
+              style={[styles.grid, { top: (i / 2) * height, right: 38 }, t === 0 && { backgroundColor: '#C4C4CC' }]}
+            />
           ))}
           {ticks.map((t, i) => (
             <T key={t} v="tiny" tabular style={[styles.tick, { top: (i / 2) * height - 8 }]}>
@@ -95,11 +87,17 @@ export function BarChart({
                   role="button"
                   aria-label={`${b.long}: ${v == null ? 'Not recorded' : `${formatNumber(v)} ${unit}`}`}
                   style={{ width: each, height: height + 26 }}>
-                  <View style={{ height, justifyContent: 'flex-end', alignItems: 'center', paddingHorizontal: each > 14 ? 3 : 1 }}>
+                  <View
+                    style={{ height, justifyContent: 'flex-end', alignItems: 'center', paddingHorizontal: each > 14 ? 3 : 1 }}>
                     {v == null ? (
                       <View style={styles.none} />
                     ) : (
-                      <Column height={v === 0 ? 2 : Math.max(3, (v / max) * height)} hue={hue.solid} dim={at != null && at !== i} order={i} />
+                      <Column
+                        height={v === 0 ? 2 : Math.max(3, (v / max) * height)}
+                        hue={hue.solid}
+                        dim={at != null && at !== i}
+                        order={i}
+                      />
                     )}
                   </View>
                   {i % every === 0 ? (
@@ -127,7 +125,15 @@ function Part({ flex, bg }: { flex: number; bg: string }) {
 }
 
 /** One bar split into parts. Use with a legend. */
-export function SplitBar({ parts, height = 10, label }: { parts: { key: string; value: number; color: string }[]; height?: number; label: string }) {
+export function SplitBar({
+  parts,
+  height = 10,
+  label,
+}: {
+  parts: { key: string; value: number; color: string }[];
+  height?: number;
+  label: string;
+}) {
   return (
     <View role="img" aria-label={label} style={{ flexDirection: 'row', height, gap: 2 }}>
       {parts

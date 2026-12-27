@@ -58,7 +58,13 @@ export function WorkoutList({ items, first = 12 }: { items: Workout[]; first?: n
               key={w.id}
               left={<ArtTile art={w.items[0]?.art ?? 'dumbbell'} />}
               title={names(w)}
-              note={[relativeDay(w.date), plural(w.items.length, 'exercise'), kcal != null && `about ${formatNumber(kcal, 0)} kcal`].filter(Boolean).join(', ')}
+              note={[
+                relativeDay(w.date),
+                plural(w.items.length, 'exercise'),
+                kcal != null && `about ${formatNumber(kcal, 0)} kcal`,
+              ]
+                .filter(Boolean)
+                .join(', ')}
               value={minutes != null ? formatMinutes(minutes) : undefined}
               onPress={() => setOpen(w.id)}
             />

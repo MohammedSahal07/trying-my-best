@@ -12,14 +12,17 @@ const BASE = process.env.BASE_PATH ?? '';
 process.env.APP_URL = `http://localhost:${PORT}${BASE}`;
 const { chromium, finish, helpers, result, SIZES, watch } = await import('./lib.mjs');
 const check = (name, ok, detail) => console.log(result(name, ok, detail));
-const equal = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), `${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`);
+const equal = (name, got, want) =>
+  check(name, JSON.stringify(got) === JSON.stringify(want), `${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`);
 
 const work = mkdtempSync(join(tmpdir(), 'tmb-'));
 const site = join(work, 'site');
 cpSync(process.env.DIST ?? 'dist', site, { recursive: true });
-const serve = () => spawn('node', ['scripts/serve.mjs'], { env: { ...process.env, PORT: String(PORT), DIST: site }, stdio: 'ignore' });
+const serve = () =>
+  spawn('node', ['scripts/serve.mjs'], { env: { ...process.env, PORT: String(PORT), DIST: site }, stdio: 'ignore' });
 const up = async () => {
-  for (let i = 0; i < 50 && !(await fetch(process.env.APP_URL).catch(() => null)); i++) await new Promise((r) => setTimeout(r, 100));
+  for (let i = 0; i < 50 && !(await fetch(process.env.APP_URL).catch(() => null)); i++)
+    await new Promise((r) => setTimeout(r, 100));
 };
 let server = serve();
 await up();
@@ -36,8 +39,14 @@ const open = async () => {
 try {
   let { context, page, h } = await open();
   const manifest = await (await fetch(`${process.env.APP_URL}/manifest.webmanifest`)).json();
-  equal('the manifest has the name and a full-screen window', [manifest.name, manifest.display], ['Trying My Best', 'standalone']);
-  const icons = await Promise.all(manifest.icons.map(async (i) => (await fetch(`http://localhost:${PORT}${i.src}`)).headers.get('content-type')));
+  equal(
+    'the manifest has the name and a full-screen window',
+    [manifest.name, manifest.display],
+    ['Trying My Best', 'standalone']
+  );
+  const icons = await Promise.all(
+    manifest.icons.map(async (i) => (await fetch(`http://localhost:${PORT}${i.src}`)).headers.get('content-type'))
+  );
   equal('and working icons', icons, ['image/png', 'image/png', 'image/png']);
 
   await h.go('/');
@@ -45,7 +54,11 @@ try {
   await page.waitForFunction(() => navigator.serviceWorker.controller);
   const cdp = await context.newCDPSession(page);
   const { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors');
-  equal('the browser says it can be installed', installabilityErrors.map((e) => e.errorId), []);
+  equal(
+    'the browser says it can be installed',
+    installabilityErrors.map((e) => e.errorId),
+    []
+  );
 
   server.kill();
   await page.waitForTimeout(300);
@@ -67,7 +80,11 @@ try {
   const file = join(work, 'backup.json');
   await download.saveAs(file);
   const backup = JSON.parse(readFileSync(file, 'utf8'));
-  equal('a backup holds the record', backup.records.map((r) => r.data.status), ['jamaah']);
+  equal(
+    'a backup holds the record',
+    backup.records.map((r) => r.data.status),
+    ['jamaah']
+  );
   await h.press(/^Delete all my records/, false);
   await h.tap('confirm');
   await h.see('All your records were deleted.');
@@ -102,7 +119,11 @@ try {
 } catch (e) {
   check('finished', false, e.message.split('\n').slice(0, 4).join(' '));
 }
-equal('no browser errors', [...new Set(problems)].filter((p) => !/Failed to load resource|ERR_CONNECTION/.test(p)), []);
+equal(
+  'no browser errors',
+  [...new Set(problems)].filter((p) => !/Failed to load resource|ERR_CONNECTION/.test(p)),
+  []
+);
 server.kill();
 rmSync(work, { recursive: true, force: true });
 finish();

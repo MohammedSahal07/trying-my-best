@@ -89,9 +89,7 @@ export function Sheet({
             contentContainerStyle={[styles.body, !footer && { paddingBottom: compact ? inset('bottom', 24) : 28 }]}>
             {children}
           </ScrollView>
-          {footer ? (
-            <View style={[styles.footer, { paddingBottom: compact ? inset('bottom', 16) : 20 }]}>{footer}</View>
-          ) : null}
+          {footer ? <View style={[styles.footer, { paddingBottom: compact ? inset('bottom', 16) : 20 }]}>{footer}</View> : null}
         </Animated.View>
       </KeyboardAvoidingView>
     </Modal>

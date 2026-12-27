@@ -7,9 +7,19 @@ import { searchList } from '../src/library/search';
 import { ART } from '../src/ui/art-data';
 
 const foodNames = (q: string) =>
-  searchList(foods as { id: string; name: string; words?: string; category: string; places?: string[] }[], q, (f) => [f.words, f.category, ...(f.places ?? [])], new Set(POPULAR_FOODS)).map((f) => f.name);
+  searchList(
+    foods as { id: string; name: string; words?: string; category: string; places?: string[] }[],
+    q,
+    (f) => [f.words, f.category, ...(f.places ?? [])],
+    new Set(POPULAR_FOODS)
+  ).map((f) => f.name);
 const exerciseNames = (q: string) =>
-  searchList(exercises as { id: string; name: string; words?: string; group: string; equipment?: string }[], q, (e) => [e.words, e.group, e.equipment], new Set(POPULAR_EXERCISES)).map((e) => e.name);
+  searchList(
+    exercises as { id: string; name: string; words?: string; group: string; equipment?: string }[],
+    q,
+    (e) => [e.words, e.group, e.equipment],
+    new Set(POPULAR_EXERCISES)
+  ).map((e) => e.name);
 
 describe('libraries', () => {
   it('has only known pictures, unique ids and every popular item', () => {
@@ -23,8 +33,11 @@ describe('libraries', () => {
   });
 
   it('keeps meat, alcohol and gelatine out of the built-in food list', () => {
-    const forbidden = /\b(pork|bacon|ham|lard|gelatin|gelatine|wine|beer|rum|brandy|liqueur|whisky|chicken|beef|lamb|mutton|turkey|veal|duck(?! egg)|goose(?! egg)|sausage|salami|pepperoni|shrimp|crab|lobster|(?<!vegetable )oyster(?! mushroom))\b/i;
-    const hits = foods.filter((f) => forbidden.test(f.name) || ('made' in f && (f.made as string[] | undefined)?.some((m) => forbidden.test(m))));
+    const forbidden =
+      /\b(pork|bacon|ham|lard|gelatin|gelatine|wine|beer|rum|brandy|liqueur|whisky|chicken|beef|lamb|mutton|turkey|veal|duck(?! egg)|goose(?! egg)|sausage|salami|pepperoni|shrimp|crab|lobster|(?<!vegetable )oyster(?! mushroom))\b/i;
+    const hits = foods.filter(
+      (f) => forbidden.test(f.name) || ('made' in f && (f.made as string[] | undefined)?.some((m) => forbidden.test(m)))
+    );
     expect(hits.map((h) => h.name)).toEqual([]);
   });
 

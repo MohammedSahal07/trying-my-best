@@ -17,8 +17,7 @@ export const STATUSES: { id: SalahStatus; label: string; short: string }[] = [
   { id: 'qada', label: 'Prayed as qada', short: 'As qada' },
   { id: 'missed', label: 'Didn’t pray', short: 'Didn’t pray' },
 ];
-export const statusLabel = (s: SalahStatus | undefined) =>
-  STATUSES.find((x) => x.id === s)?.label ?? 'Not recorded';
+export const statusLabel = (s: SalahStatus | undefined) => STATUSES.find((x) => x.id === s)?.label ?? 'Not recorded';
 
 /** One record per prayer per day. The fixed id is what makes a second copy impossible. */
 export const salahId = (date: DateStr, prayer: PrayerId) => `salah:${date}:${prayer}`;
@@ -52,15 +51,8 @@ export type SalahSummary = {
   byPrayer: Record<PrayerId, StatusCounts>;
 };
 
-export function summariseSalah(
-  table: Table<'salah'>,
-  range: Pick<Range, 'start' | 'end'>,
-  now: DateStr = today()
-): SalahSummary {
-  const byPrayer = Object.fromEntries(PRAYER_IDS.map((p) => [p, emptyCounts()])) as Record<
-    PrayerId,
-    StatusCounts
-  >;
+export function summariseSalah(table: Table<'salah'>, range: Pick<Range, 'start' | 'end'>, now: DateStr = today()): SalahSummary {
+  const byPrayer = Object.fromEntries(PRAYER_IDS.map((p) => [p, emptyCounts()])) as Record<PrayerId, StatusCounts>;
   const counts = emptyCounts();
   let fullDays = 0;
   let fullDaysWithQada = 0;

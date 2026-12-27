@@ -7,7 +7,8 @@ export const state = { offline: false, calls: 0 };
 
 const CORS = {
   'access-control-allow-origin': '*',
-  'access-control-allow-headers': '*, authorization, apikey, content-type, x-client-info, prefer, accept-profile, content-profile, x-supabase-api-version, range',
+  'access-control-allow-headers':
+    '*, authorization, apikey, content-type, x-client-info, prefer, accept-profile, content-profile, x-supabase-api-version, range',
   'access-control-allow-methods': '*, GET, POST, PUT, PATCH, DELETE, OPTIONS',
   'access-control-expose-headers': '*',
 };
@@ -37,7 +38,7 @@ export function startGateway() {
     let rest = '';
     s.on('data', (d) => {
       rest += d;
-      for (let i; (i = rest.indexOf('\r\n')) >= 0; ) {
+      for (let i; (i = rest.indexOf('\r\n')) >= 0;) {
         const line = rest.slice(0, i);
         rest = rest.slice(i + 2);
         if (data) {

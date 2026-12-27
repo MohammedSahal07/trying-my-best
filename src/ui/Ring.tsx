@@ -1,13 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, {
-  Easing,
-  ReduceMotion,
-  useAnimatedProps,
-  useSharedValue,
-  withDelay,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { Easing, ReduceMotion, useAnimatedProps, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { PRAYER_IDS } from '@/core/salah';
 import { prayerHue, type Hue } from './theme';
@@ -77,7 +70,21 @@ function arcPath(c: number, r: number, from: number, to: number) {
 /** Where prayer number `i` sits on the circle, starting with Fajr at the top. */
 const slot = (i: number, gap: number) => [i * 72 + gap / 2, (i + 1) * 72 - gap / 2] as const;
 
-function SkyArc({ c, r, stroke, i, value, gap }: { c: number; r: number; stroke: number; i: number; value: number; gap: number }) {
+function SkyArc({
+  c,
+  r,
+  stroke,
+  i,
+  value,
+  gap,
+}: {
+  c: number;
+  r: number;
+  stroke: number;
+  i: number;
+  value: number;
+  gap: number;
+}) {
   const [from, to] = slot(i, gap);
   const d = arcPath(c, r, from, to);
   const length = ((to - from) * Math.PI * r) / 180;
@@ -109,7 +116,17 @@ function SkyArc({ c, r, stroke, i, value, gap }: { c: number; r: number; stroke:
  * The five daily prayers as one circle: five arcs coloured like the sky at each prayer time.
  * Each arc fills by its own share, from 0 to 1.
  */
-export function SkyRing({ values, size, stroke, children }: { values: number[]; size: number; stroke: number; children?: ReactNode }) {
+export function SkyRing({
+  values,
+  size,
+  stroke,
+  children,
+}: {
+  values: number[];
+  size: number;
+  stroke: number;
+  children?: ReactNode;
+}) {
   const c = size / 2;
   const r = (size - stroke) / 2;
   const gap = ((stroke + 7) / (Math.PI * r)) * 180;

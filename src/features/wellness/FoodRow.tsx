@@ -32,7 +32,13 @@ export function FoodList({ items, showDate, showMeal }: { items: FoodEntry[]; sh
             key={f.id}
             left={<ArtTile art={f.art} size={44} />}
             title={f.name}
-            note={[amountText(f.quantity, f.unitLabel), showMeal && mealName(f.meal).toLowerCase(), showDate && relativeDay(f.date)].filter(Boolean).join(', ')}
+            note={[
+              amountText(f.quantity, f.unitLabel),
+              showMeal && mealName(f.meal).toLowerCase(),
+              showDate && relativeDay(f.date),
+            ]
+              .filter(Boolean)
+              .join(', ')}
             value={f.totals.kcal != null ? `${formatNumber(f.totals.kcal, 0)} kcal` : 'No data'}
             onPress={() => setOpen(f.id)}
           />
@@ -53,7 +59,11 @@ export function NutrientTable({ n }: { n: Nutrients }) {
         return (
           <View key={key} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 10 }}>
             <T>{label}</T>
-            {v == null ? <T v="small">No data</T> : <T v="label" tabular>{`${formatNumber(v, key === 'kcal' ? 0 : key === 'salt' ? 2 : 1)} ${unit}`}</T>}
+            {v == null ? (
+              <T v="small">No data</T>
+            ) : (
+              <T v="label" tabular>{`${formatNumber(v, key === 'kcal' ? 0 : key === 'salt' ? 2 : 1)} ${unit}`}</T>
+            )}
           </View>
         );
       })}

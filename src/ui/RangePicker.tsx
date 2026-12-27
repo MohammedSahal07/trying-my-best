@@ -29,15 +29,7 @@ const LABELS: Record<RangeMode, string> = {
   custom: 'Custom',
 };
 
-export function RangePicker({
-  range,
-  onChange,
-  withDay,
-}: {
-  range: Range;
-  onChange: (r: Range) => void;
-  withDay?: boolean;
-}) {
+export function RangePicker({ range, onChange, withDay }: { range: Range; onChange: (r: Range) => void; withDay?: boolean }) {
   const weekStart = useWeekStart();
   const [custom, setCustom] = useState(false);
   const [start, setStart] = useState(range.start);
@@ -66,7 +58,15 @@ export function RangePicker({
         onChange={choose}
       />
       <View style={styles.row}>
-        <IconButton icon="caret-left" label="Earlier" onPress={() => onChange(shiftRange(range, -1, weekStart))} size={40} iconSize={18} weight="bold" bg={color.wash} />
+        <IconButton
+          icon="caret-left"
+          label="Earlier"
+          onPress={() => onChange(shiftRange(range, -1, weekStart))}
+          size={40}
+          iconSize={18}
+          weight="bold"
+          bg={color.wash}
+        />
         <T v="h3" center style={{ flex: 1 }} aria-live="polite">
           {rangeLabel(range)}
         </T>

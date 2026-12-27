@@ -24,8 +24,7 @@ import { Tap } from './Tap';
 import { color, radius } from './theme';
 
 /** Weekday letters in the order chosen in Settings. */
-export const weekdayRow = (weekStart: number) =>
-  Array.from({ length: 7 }, (_, i) => WEEKDAYS[(weekStart + i) % 7]);
+export const weekdayRow = (weekStart: number) => Array.from({ length: 7 }, (_, i) => WEEKDAYS[(weekStart + i) % 7]);
 
 /** The month laid out in weeks. Days outside the month are null. */
 export function monthCells(year: number, month: number, weekStart: number): (DateStr | null)[] {
@@ -216,7 +215,15 @@ const styles = StyleSheet.create({
   title: { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 40, paddingHorizontal: 12, borderRadius: radius.pill },
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 4 },
   cellWidth: { width: `${100 / 7}%`, alignItems: 'center' },
-  day: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: 'transparent' },
+  day: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+  },
   monthCell: { width: '33.33%', minHeight: 52, alignItems: 'center', justifyContent: 'center', borderRadius: radius.m },
   field: {
     flexDirection: 'row',

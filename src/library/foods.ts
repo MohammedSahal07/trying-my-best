@@ -73,7 +73,11 @@ const exact = (per100: Nutrients) =>
 
 /** "250 g", "1 cup" or "2 × 1 cup". */
 export const amountText = (quantity: number, unitLabel: string) =>
-  unitLabel === GRAMS ? `${formatNumber(quantity, 1)} g` : quantity === 1 ? unitLabel : `${formatNumber(quantity, 2)} × ${unitLabel}`;
+  unitLabel === GRAMS
+    ? `${formatNumber(quantity, 1)} g`
+    : quantity === 1
+      ? unitLabel
+      : `${formatNumber(quantity, 2)} × ${unitLabel}`;
 
 function fromRow(r: Row): Food {
   const per100 = Object.fromEntries(KEYS.map((k, i) => [k, r.n[i]])) as Nutrients;
@@ -95,10 +99,12 @@ function fromRow(r: Row): Food {
 let list: Food[] | null = null;
 let loading: Promise<Food[]> | null = null;
 export function loadFoods(): Promise<Food[]> {
-  loading ??= import('./food-list.json').then((m) => (list = (m.default as unknown as Row[]).map(fromRow))).catch((e: unknown) => {
-    loading = null;
-    throw e;
-  });
+  loading ??= import('./food-list.json')
+    .then((m) => (list = (m.default as unknown as Row[]).map(fromRow)))
+    .catch((e: unknown) => {
+      loading = null;
+      throw e;
+    });
   return loading;
 }
 

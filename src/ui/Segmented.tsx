@@ -1,11 +1,8 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { tick } from './haptics';
+import { useLayout } from './layout';
 import { T } from './T';
 import { Tap } from './Tap';
 import { color, radius, SLIDE } from './theme';
@@ -22,6 +19,7 @@ export function Segmented<V extends string>({
   onChange: (v: V) => void;
   label: string;
 }) {
+  const { small } = useLayout();
   const [width, setWidth] = useState(0);
   const index = Math.max(
     0,
@@ -33,20 +31,14 @@ export function Segmented<V extends string>({
 
   useEffect(() => {
     if (!slot) return;
-    x.value = ready.value
-      ? withSpring(index * slot, SLIDE)
-      : index * slot;
+    x.value = ready.value ? withSpring(index * slot, SLIDE) : index * slot;
     ready.value = true;
   }, [index, slot, x, ready]);
 
   const marker = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
 
   return (
-    <View
-      role="radiogroup"
-      aria-label={label}
-      style={styles.track}
-      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+    <View role="radiogroup" aria-label={label} style={styles.track} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       {slot ? <Animated.View style={[styles.marker, { width: slot }, marker]} /> : null}
       {options.map((o) => {
         const on = o.value === value;
@@ -61,8 +53,12 @@ export function Segmented<V extends string>({
               tick();
               onChange(o.value);
             }}
-            style={styles.item}>
-            <T v="label" color={on ? '#FFFFFF' : color.body} numberOfLines={1}>
+            style={[styles.item, small && { paddingHorizontal: 1 }]}>
+            <T
+              v="label"
+              color={on ? '#FFFFFF' : color.body}
+              numberOfLines={1}
+              style={small && options.length > 4 && { fontSize: 12.5, letterSpacing: -0.2 }}>
               {o.label}
             </T>
           </Tap>

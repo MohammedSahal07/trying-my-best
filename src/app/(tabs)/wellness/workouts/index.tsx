@@ -25,7 +25,15 @@ export default function Workouts() {
     <Screen
       title="Workouts"
       back="/wellness"
-      right={<Button kind="secondary" size="s" label="Progress" icon="calendar-dots" onPress={() => router.push('/wellness/details/workouts')} />}>
+      right={
+        <Button
+          kind="secondary"
+          size="s"
+          label="Progress"
+          icon="calendar-dots"
+          onPress={() => router.push('/wellness/details/workouts')}
+        />
+      }>
       <View style={{ gap: 10 }}>
         {waiting ? (
           <Note icon="note-pencil">
@@ -56,7 +64,13 @@ export default function Workouts() {
             }}
           />
         )}
-        <Button kind="secondary" label="Exercise library" icon="magnifying-glass" onPress={() => router.push('/wellness/workouts/library')} testID="open-library" />
+        <Button
+          kind="secondary"
+          label="Exercise library"
+          icon="magnifying-glass"
+          onPress={() => router.push('/wellness/workouts/library')}
+          testID="open-library"
+        />
       </View>
       <Log />
     </Screen>
@@ -94,7 +108,13 @@ function Log() {
         </T>
       </View>
       {timed.length && range.mode !== 'day' ? (
-        <BarChart name="Exercise minutes" buckets={buckets} values={perBucket(timed, (w) => workoutMinutes(w)!, buckets)} hue={hue.workouts} unit="min" />
+        <BarChart
+          name="Exercise minutes"
+          buckets={buckets}
+          values={perBucket(timed, (w) => workoutMinutes(w)!, buckets)}
+          hue={hue.workouts}
+          unit="min"
+        />
       ) : null}
       <WorkoutList items={items} />
     </Section>

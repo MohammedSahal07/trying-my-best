@@ -16,16 +16,7 @@ function Beads({ size, color, soft }: { size: number; color: string; soft: boole
   return (
     <Svg width={size} height={size} viewBox="0 0 256 256">
       {dots.map((d, i) => (
-        <Circle
-          key={i}
-          cx={d.x}
-          cy={d.y}
-          r={14}
-          fill={soft ? color : 'none'}
-          fillOpacity={0.2}
-          stroke={color}
-          strokeWidth={13}
-        />
+        <Circle key={i} cx={d.x} cy={d.y} r={14} fill={soft ? color : 'none'} fillOpacity={0.2} stroke={color} strokeWidth={13} />
       ))}
       <Path
         d="M128 180v18M128 198l-14 40M128 198l14 40M128 198v40"
@@ -38,12 +29,7 @@ function Beads({ size, color, soft }: { size: number; color: string; soft: boole
   );
 }
 
-export const Icon = memo(function Icon({
-  name,
-  size = 22,
-  color = '#000',
-  weight = 'regular',
-}: Props) {
+export const Icon = memo(function Icon({ name, size = 22, color = '#000', weight = 'regular' }: Props) {
   if (name === 'beads') return <Beads size={size} color={color} soft={weight === 'duotone'} />;
   const paths: IconPath[] = ICONS[name][weight];
   return (

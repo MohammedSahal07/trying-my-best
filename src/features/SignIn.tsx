@@ -26,13 +26,15 @@ export function SignIn() {
 
   const submit = async () => {
     if (!isEmail(address)) return setError('Enter your full email address.');
-    if (password.length < (up ? MIN : 1)) return setError(up ? `Choose a password with at least ${MIN} characters.` : 'Enter your password.');
+    if (password.length < (up ? MIN : 1))
+      return setError(up ? `Choose a password with at least ${MIN} characters.` : 'Enter your password.');
     setBusy(true);
     setError(null);
     if (up) {
       const r = await signUp(address, password);
       if (r.error) setError(r.error);
-      else if (r.needsConfirmation) setSent(`We sent a link to ${address}. Open it to finish making your account, then sign in here.`);
+      else if (r.needsConfirmation)
+        setSent(`We sent a link to ${address}. Open it to finish making your account, then sign in here.`);
       else toast('Your account is ready. Your records are syncing.');
     } else {
       const e = await signIn(address, password);
@@ -71,7 +73,16 @@ export function SignIn() {
           {sent}
         </Note>
       ) : null}
-      <TextField label="Email" value={email} onChangeText={setEmail} inputMode="email" autoCapitalize="none" autoComplete="email" autoCorrect={false} testID="email" />
+      <TextField
+        label="Email"
+        value={email}
+        onChangeText={setEmail}
+        inputMode="email"
+        autoCapitalize="none"
+        autoComplete="email"
+        autoCorrect={false}
+        testID="email"
+      />
       <TextField
         label="Password"
         value={password}
@@ -85,7 +96,13 @@ export function SignIn() {
         testID="password"
       />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Button kind="quiet" size="s" icon={show ? 'eye-slash' : 'eye'} label={show ? 'Hide password' : 'Show password'} onPress={() => setShow(!show)} />
+        <Button
+          kind="quiet"
+          size="s"
+          icon={show ? 'eye-slash' : 'eye'}
+          label={show ? 'Hide password' : 'Show password'}
+          onPress={() => setShow(!show)}
+        />
         {up ? null : <Button kind="quiet" size="s" label="Forgot password" onPress={() => void forgot()} />}
       </View>
       {records ? <Note icon="info">The records on this device will be added to the account.</Note> : null}
@@ -109,7 +126,17 @@ export function NewPassword() {
   };
   return (
     <Section title="Choose a new password">
-      <TextField label="New password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoComplete="new-password" error={error} onSubmitEditing={() => void save()} testID="new-password" />
+      <TextField
+        label="New password"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        autoCapitalize="none"
+        autoComplete="new-password"
+        error={error}
+        onSubmitEditing={() => void save()}
+        testID="new-password"
+      />
       <Button label="Save new password" busy={busy} onPress={() => void save()} testID="save-password" />
     </Section>
   );

@@ -82,8 +82,7 @@ function persist(space: string, recs: StoredRec[]) {
     },
     () =>
       useData.setState({
-        saveError:
-          'This device could not save your last change. Check that it has free storage space, then try again.',
+        saveError: 'This device could not save your last change. Check that it has free storage space, then try again.',
       })
   );
   return queue;
@@ -131,16 +130,14 @@ export function commit(changes: Change[]): () => void {
 
 function write(changes: Change[]) {
   const { space } = useData.getState();
-  const recs = changes.map(
-    (c): StoredRec => ({
-      id: c.id,
-      kind: c.kind,
-      data: c.data,
-      // Always later than the version being replaced, even if this device's clock is behind.
-      updatedAt: Math.max(Date.now(), (rows.get(c.id)?.updatedAt ?? 0) + 1),
-      dirty: true,
-    })
-  );
+  const recs = changes.map((c): StoredRec => ({
+    id: c.id,
+    kind: c.kind,
+    data: c.data,
+    // Always later than the version being replaced, even if this device's clock is behind.
+    updatedAt: Math.max(Date.now(), (rows.get(c.id)?.updatedAt ?? 0) + 1),
+    dirty: true,
+  }));
   apply(recs);
   void persist(space, recs);
   announce({ space, recs });
@@ -154,9 +151,7 @@ export const allRows = () => [...rows.values()];
 
 /** Marks rows as uploaded, unless they changed again while the upload was running. */
 export function markClean(sent: StoredRec[]) {
-  const clean = sent
-    .filter((s) => rows.get(s.id)?.updatedAt === s.updatedAt)
-    .map((s) => ({ ...s, dirty: false }));
+  const clean = sent.filter((s) => rows.get(s.id)?.updatedAt === s.updatedAt).map((s) => ({ ...s, dirty: false }));
   apply(clean);
   return persist(useData.getState().space, clean);
 }

@@ -37,7 +37,13 @@ export function TallyScreen({ type }: { type: TallyType }) {
       subtitle="Your own list, private to you."
       back="/deen"
       right={
-        <Button kind="secondary" size="s" label="Progress" icon="calendar-dots" onPress={() => router.push({ pathname: '/deen/details/[metric]', params: { metric: type } })} />
+        <Button
+          kind="secondary"
+          size="s"
+          label="Progress"
+          icon="calendar-dots"
+          onPress={() => router.push({ pathname: '/deen/details/[metric]', params: { metric: type } })}
+        />
       }>
       {items.length === 0 ? (
         <Empty icon={w.icon} hue={w.hue} title={`Your ${w.item} list is empty`} body={w.empty}>
@@ -48,13 +54,20 @@ export function TallyScreen({ type }: { type: TallyType }) {
           <DayStrip
             date={date}
             onChange={setDate}
-            mark={(d) => <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: daysWith.has(d) ? w.hue.solid : '#DCDCE2' }} />}
+            mark={(d) => (
+              <View
+                style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: daysWith.has(d) ? w.hue.solid : '#DCDCE2' }}
+              />
+            )}
           />
           <View style={{ gap: 12 }}>
             {items.map((item) => {
               const n = countFor(item.id);
               return (
-                <Animated.View key={item.id} layout={LinearTransition.duration(200).reduceMotion(ReduceMotion.System)} style={[styles.item, { backgroundColor: w.hue.soft }]}>
+                <Animated.View
+                  key={item.id}
+                  layout={LinearTransition.duration(200).reduceMotion(ReduceMotion.System)}
+                  style={[styles.item, { backgroundColor: w.hue.soft }]}>
                   <Tap
                     squeeze={0.99}
                     style={styles.name}
@@ -68,7 +81,16 @@ export function TallyScreen({ type }: { type: TallyType }) {
                     </T>
                   </Tap>
                   <View style={styles.controls}>
-                    <IconButton icon="minus" label={`Take one off ${item.name}`} disabled={!n} onPress={() => addToTally(type, item.id, date, -1)} bg="#FFFFFF" size={42} iconSize={17} weight="bold" />
+                    <IconButton
+                      icon="minus"
+                      label={`Take one off ${item.name}`}
+                      disabled={!n}
+                      onPress={() => addToTally(type, item.id, date, -1)}
+                      bg="#FFFFFF"
+                      size={42}
+                      iconSize={17}
+                      weight="bold"
+                    />
                     <Tap
                       onPress={() => setSetting({ id: item.id, name: item.name, count: n ?? 0 })}
                       style={styles.count}
@@ -98,20 +120,38 @@ export function TallyScreen({ type }: { type: TallyType }) {
           <Button label={`Add a ${w.item}`} icon="plus" onPress={() => setAdding(true)} testID="add-item" />
         </>
       )}
-      <Note icon="lock-key">
-        {`Only you can see this list. The app never suggests or adds a ${w.item} for you.`}
-      </Note>
+      <Note icon="lock-key">{`Only you can see this list. The app never suggests or adds a ${w.item} for you.`}</Note>
       <ItemSheet open={adding} type={type} onClose={() => setAdding(false)} />
       <CountSheet key={setting?.id ?? 'none'} target={setting} type={type} date={date} onClose={() => setSetting(null)} />
     </Screen>
   );
 }
 
-export function ItemSheet({ open, type, onClose, existing }: { open: boolean; type: TallyType; onClose: () => void; existing?: { id: string; name: string; text?: string } }) {
+export function ItemSheet({
+  open,
+  type,
+  onClose,
+  existing,
+}: {
+  open: boolean;
+  type: TallyType;
+  onClose: () => void;
+  existing?: { id: string; name: string; text?: string };
+}) {
   return <ItemForm key={String(open)} open={open} type={type} onClose={onClose} existing={existing} />;
 }
 
-function ItemForm({ open, type, onClose, existing }: { open: boolean; type: TallyType; onClose: () => void; existing?: { id: string; name: string; text?: string } }) {
+function ItemForm({
+  open,
+  type,
+  onClose,
+  existing,
+}: {
+  open: boolean;
+  type: TallyType;
+  onClose: () => void;
+  existing?: { id: string; name: string; text?: string };
+}) {
   const w = TALLY[type];
   const [name, setName] = useState(existing?.name ?? '');
   const [text, setText] = useState(existing?.text ?? '');
@@ -126,9 +166,26 @@ function ItemForm({ open, type, onClose, existing }: { open: boolean; type: Tall
       open={open}
       onClose={onClose}
       title={existing ? `Edit ${w.item}` : `Add a ${w.item}`}
-      footer={<Button label={existing ? 'Save changes' : `Add ${w.item}`} disabled={!name.trim()} onPress={save} testID="save-item" />}>
-      <TextField label="Name" value={name} onChangeText={setName} hint={w.nameHint} maxLength={120} autoFocus testID="item-name" />
-      <TextField label="Words or notes (optional)" value={text} onChangeText={setText} multiline maxLength={2000} testID="item-text" />
+      footer={
+        <Button label={existing ? 'Save changes' : `Add ${w.item}`} disabled={!name.trim()} onPress={save} testID="save-item" />
+      }>
+      <TextField
+        label="Name"
+        value={name}
+        onChangeText={setName}
+        hint={w.nameHint}
+        maxLength={120}
+        autoFocus
+        testID="item-name"
+      />
+      <TextField
+        label="Words or notes (optional)"
+        value={text}
+        onChangeText={setText}
+        multiline
+        maxLength={2000}
+        testID="item-text"
+      />
     </Sheet>
   );
 }
@@ -174,12 +231,29 @@ export function CountSheet({
           />
         </>
       }>
-      <NumberField label={`Count for ${relativeDay(date).toLowerCase()}`} value={value} onChange={setValue} steps={1} big testID="count-input" />
+      <NumberField
+        label={`Count for ${relativeDay(date).toLowerCase()}`}
+        value={value}
+        onChange={setValue}
+        steps={1}
+        big
+        testID="count-input"
+      />
     </Sheet>
   );
 }
 
-export function CounterButton({ count, onPress, size, h }: { count: number | undefined; onPress: () => void; size: number; h: { solid: string; soft: string; deep: string } }) {
+export function CounterButton({
+  count,
+  onPress,
+  size,
+  h,
+}: {
+  count: number | undefined;
+  onPress: () => void;
+  size: number;
+  h: { solid: string; soft: string; deep: string };
+}) {
   return (
     <Tap
       squeeze={0.95}
@@ -189,7 +263,16 @@ export function CounterButton({ count, onPress, size, h }: { count: number | und
       }}
       aria-label={`Count one. ${count ?? 0} so far`}
       testID="counter"
-      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: h.soft, borderWidth: 10, borderColor: h.solid, alignItems: 'center', justifyContent: 'center' }}>
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: h.soft,
+        borderWidth: 10,
+        borderColor: h.solid,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}>
       <T v="hero" style={{ fontSize: 72, lineHeight: 82 }} color={h.deep}>
         {formatNumber(count ?? 0)}
       </T>
@@ -204,7 +287,15 @@ export function CounterButton({ count, onPress, size, h }: { count: number | und
 }
 
 const styles = StyleSheet.create({
-  item: { borderRadius: radius.l, padding: 14, paddingLeft: 20, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 },
+  item: {
+    borderRadius: radius.l,
+    padding: 14,
+    paddingLeft: 20,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 10,
+  },
   name: { flexGrow: 1, flexShrink: 1, flexBasis: 150, gap: 2, minHeight: 52, justifyContent: 'center' },
   controls: { flexDirection: 'row', alignItems: 'center', gap: 6, marginLeft: 'auto' },
   count: { minWidth: 58, minHeight: 48, justifyContent: 'center' },

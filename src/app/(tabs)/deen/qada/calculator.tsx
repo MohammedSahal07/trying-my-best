@@ -55,12 +55,10 @@ export default function QadaCalculator() {
   const save = () => {
     const r = savePast({ prayers, start, end }, old ? id : undefined);
     goBack();
-    toast(
-      old
-        ? 'Past entry changed. Your Qada total is up to date.'
-        : `${formatNumber(r.change)} added to your Qada total.`,
-      { label: 'Undo', run: r.undo }
-    );
+    toast(old ? 'Past entry changed. Your Qada total is up to date.' : `${formatNumber(r.change)} added to your Qada total.`, {
+      label: 'Undo',
+      run: r.undo,
+    });
   };
 
   return (
@@ -71,7 +69,14 @@ export default function QadaCalculator() {
       <Section title="Which prayers?">
         <View style={styles.chips}>
           {PRAYERS.map((p) => (
-            <Chip key={p.id} role="checkbox" label={p.name} on={prayers.includes(p.id)} onPress={() => toggle(p.id)} testID={`calc-${p.id}`} />
+            <Chip
+              key={p.id}
+              role="checkbox"
+              label={p.name}
+              on={prayers.includes(p.id)}
+              onPress={() => toggle(p.id)}
+              testID={`calc-${p.id}`}
+            />
           ))}
           <Chip
             role="checkbox"
@@ -102,11 +107,21 @@ export default function QadaCalculator() {
             big
             testID="calc-year"
             error={yearOk ? null : `Enter a year from ${FIRST_YEAR} to ${thisYear}.`}
-            hint={yearOk ? `${year} has ${daysInYear(year)} days${isLeapYear(year) ? ' because it is a leap year' : ''}.` : undefined}
+            hint={
+              yearOk ? `${year} has ${daysInYear(year)} days${isLeapYear(year) ? ' because it is a leap year' : ''}.` : undefined
+            }
           />
         ) : (
           <View style={{ gap: 14 }}>
-            <DateField label="First day" value={from} onChange={(d) => { setFrom(d); if (d > to) setTo(d); }} max={now} />
+            <DateField
+              label="First day"
+              value={from}
+              onChange={(d) => {
+                setFrom(d);
+                if (d > to) setTo(d);
+              }}
+              max={now}
+            />
             <DateField label="Last day" value={to} onChange={setTo} min={from} max={now} />
           </View>
         )}
@@ -152,7 +167,8 @@ export default function QadaCalculator() {
                 </T>
               </View>
               <T v="small">
-                {formatDate(start)} to {formatDate(end)}: {plural(preview.days, 'day')} for {plural(prayers.length, 'prayer')} a day.
+                {formatDate(start)} to {formatDate(end)}: {plural(preview.days, 'day')} for {plural(prayers.length, 'prayer')} a
+                day.
               </T>
             </View>
             {skipped ? (
@@ -180,7 +196,13 @@ export default function QadaCalculator() {
           </View>
         )}
         <Button
-          label={old ? 'Save changes' : preview?.totalToAdd ? `Add ${formatNumber(preview.totalToAdd)} to my Qada total` : 'Add to my Qada total'}
+          label={
+            old
+              ? 'Save changes'
+              : preview?.totalToAdd
+                ? `Add ${formatNumber(preview.totalToAdd)} to my Qada total`
+                : 'Add to my Qada total'
+          }
           disabled={!preview || (!old && !preview.totalToAdd)}
           onPress={save}
           testID="calc-save"

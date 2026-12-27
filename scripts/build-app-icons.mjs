@@ -23,7 +23,8 @@ function ring(size, color) {
     return `<path d="M${point(r, from)}A${r} ${r} 0 0 1 ${point(r, to)}" stroke="${color ?? c}" stroke-width="${stroke}" stroke-linecap="round" fill="none"/>`;
   }).join('');
 }
-const square = (inner, bg) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">${bg ? `<rect width="100" height="100" fill="${bg}"/>` : ''}${inner}</svg>`;
+const square = (inner, bg) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">${bg ? `<rect width="100" height="100" fill="${bg}"/>` : ''}${inner}</svg>`;
 
 mkdirSync('public/icons', { recursive: true });
 const white = '#FFFFFF';
@@ -42,7 +43,9 @@ const files = [
 const browser = await chromium.launch();
 for (const [path, size, svg] of files) {
   const page = await browser.newPage({ viewport: { width: size, height: size } });
-  await page.setContent(`<style>*{margin:0}body{width:${size}px;height:${size}px;overflow:hidden}svg{display:block}</style>${svg}`);
+  await page.setContent(
+    `<style>*{margin:0}body{width:${size}px;height:${size}px;overflow:hidden}svg{display:block}</style>${svg}`
+  );
   await page.screenshot({ path, omitBackground: true });
   await page.close();
 }

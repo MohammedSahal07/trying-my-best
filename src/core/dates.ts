@@ -21,15 +21,7 @@ export const MONTHS = [
   'November',
   'December',
 ];
-export const WEEKDAYS = [
-  'Sunday',
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-];
+export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 const pad = (n: number, width = 2) => String(n).padStart(width, '0');
 
@@ -63,15 +55,12 @@ export function isValidDate(date: string): boolean {
   return fromDayNumber(toDayNumber(date)) === date;
 }
 
-export const addDays = (date: DateStr, days: number): DateStr =>
-  fromDayNumber(toDayNumber(date) + days);
+export const addDays = (date: DateStr, days: number): DateStr => fromDayNumber(toDayNumber(date) + days);
 
 /** Whole days in a range, counting both the first and the last day. */
-export const daysBetween = (start: DateStr, end: DateStr): number =>
-  Math.max(0, toDayNumber(end) - toDayNumber(start) + 1);
+export const daysBetween = (start: DateStr, end: DateStr): number => Math.max(0, toDayNumber(end) - toDayNumber(start) + 1);
 
-export const isLeapYear = (year: number): boolean =>
-  (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+export const isLeapYear = (year: number): boolean => (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
 
 export const daysInYear = (year: number): number => (isLeapYear(year) ? 366 : 365);
 

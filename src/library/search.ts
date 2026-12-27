@@ -25,7 +25,15 @@ export function searchList<T extends { name: string; id?: string }>(
   const scored: { item: T; score: number }[] = [];
   for (const item of list) {
     let t = cache.get(item);
-    if (!t) cache.set(item, (t = { name: ` ${plain(item.name)} `, head: plain(item.name.split(',')[0]), rest: ` ${plain(more(item).filter(Boolean).join(' '))} ` }));
+    if (!t)
+      cache.set(
+        item,
+        (t = {
+          name: ` ${plain(item.name)} `,
+          head: plain(item.name.split(',')[0]),
+          rest: ` ${plain(more(item).filter(Boolean).join(' '))} `,
+        })
+      );
     let score = 0;
     for (const w of words) {
       const short = w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w;

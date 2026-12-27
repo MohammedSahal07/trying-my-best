@@ -14,9 +14,30 @@ import { Tap } from '@/ui/Tap';
 import { color, radius } from '@/ui/theme';
 
 const PICTURES = [
-  'dumbbell', 'barbell', 'kettlebell', 'machine', 'cable', 'band', 'bench', 'pull-up-bar', 'gym-rings', 'jump-rope', 'mat',
-  'exercise-ball', 'foam-roller', 'running-shoe', 'treadmill', 'bicycle', 'rower', 'stairs', 'swim-lane', 'boxing-glove',
-  'soccer-ball', 'racket', 'mountain', 'stopwatch',
+  'dumbbell',
+  'barbell',
+  'kettlebell',
+  'machine',
+  'cable',
+  'band',
+  'bench',
+  'pull-up-bar',
+  'gym-rings',
+  'jump-rope',
+  'mat',
+  'exercise-ball',
+  'foam-roller',
+  'running-shoe',
+  'treadmill',
+  'bicycle',
+  'rower',
+  'stairs',
+  'swim-lane',
+  'boxing-glove',
+  'soccer-ball',
+  'racket',
+  'mountain',
+  'stopwatch',
 ];
 
 export function CustomExerciseSheet({
@@ -35,7 +56,17 @@ export function CustomExerciseSheet({
   return open ? <Inner onClose={onClose} existing={existing} name={name} onSaved={onSaved} /> : null;
 }
 
-function Inner({ onClose, existing, name: first, onSaved }: { onClose: () => void; existing?: Exercise; name: string; onSaved?: (ex: Exercise) => void }) {
+function Inner({
+  onClose,
+  existing,
+  name: first,
+  onSaved,
+}: {
+  onClose: () => void;
+  existing?: Exercise;
+  name: string;
+  onSaved?: (ex: Exercise) => void;
+}) {
   const [name, setName] = useState(existing?.name ?? first);
   const [group, setGroup] = useState<ExerciseGroup>(existing?.group ?? 'strength');
   const [art, setArt] = useState(existing?.art);
@@ -54,8 +85,22 @@ function Inner({ onClose, existing, name: first, onSaved }: { onClose: () => voi
       open
       onClose={onClose}
       title={existing ? 'Edit exercise' : 'Add your own exercise'}
-      footer={<Button label={existing ? 'Save changes' : 'Add exercise'} disabled={!name.trim()} onPress={save} testID="save-exercise" />}>
-      <TextField label="Name" value={name} onChangeText={setName} maxLength={80} placeholder="For example: Rope climb" testID="exercise-name" />
+      footer={
+        <Button
+          label={existing ? 'Save changes' : 'Add exercise'}
+          disabled={!name.trim()}
+          onPress={save}
+          testID="save-exercise"
+        />
+      }>
+      <TextField
+        label="Name"
+        value={name}
+        onChangeText={setName}
+        maxLength={80}
+        placeholder="For example: Rope climb"
+        testID="exercise-name"
+      />
       <Labelled label="Type">
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} role="radiogroup" aria-label="Type">
           {GROUPS.map((g) => (
@@ -81,12 +126,28 @@ function Inner({ onClose, existing, name: first, onSaved }: { onClose: () => voi
           ))}
         </View>
       </Labelled>
-      <TextField label="Notes (optional)" value={notes} onChangeText={setNotes} multiline maxLength={600} placeholder="How you do it, or anything to remember" />
+      <TextField
+        label="Notes (optional)"
+        value={notes}
+        onChangeText={setNotes}
+        multiline
+        maxLength={600}
+        placeholder="How you do it, or anything to remember"
+      />
     </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
   pictures: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  picture: { width: 54, height: 54, borderRadius: radius.m, backgroundColor: color.wash, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
+  picture: {
+    width: 54,
+    height: 54,
+    borderRadius: radius.m,
+    backgroundColor: color.wash,
+    borderWidth: 2,
+    borderColor: 'transparent',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

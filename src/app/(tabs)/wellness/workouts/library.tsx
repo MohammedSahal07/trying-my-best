@@ -12,6 +12,7 @@ import { Button, IconButton } from '@/ui/Button';
 import { ChipRow } from '@/ui/ChipRow';
 import { toast } from '@/ui/feedback';
 import { formatNumber, plural } from '@/ui/format';
+import { useLayout } from '@/ui/layout';
 import { ListScreen } from '@/ui/ListScreen';
 import { Loading } from '@/ui/Loading';
 import { Empty, Row, useGoBack } from '@/ui/Screen';
@@ -22,6 +23,7 @@ import { hue } from '@/ui/theme';
 type Filter = ExerciseGroup | 'all' | 'recent' | 'mine';
 
 export default function ExerciseLibrary() {
+  const { compact } = useLayout();
   const params = useLocalSearchParams<{ pick?: string; group?: string }>();
   const picking = params.pick === '1';
   const router = useRouter();
@@ -33,12 +35,18 @@ export default function ExerciseLibrary() {
   const [adding, setAdding] = useState(false);
   const query = useDeferredValue(text);
 
-  const recentIds = useMemo(() => [...new Set(workouts.flatMap((w) => w.items.map((i) => i.exerciseId)))].slice(0, 40), [workouts]);
+  const recentIds = useMemo(
+    () => [...new Set(workouts.flatMap((w) => w.items.map((i) => i.exerciseId)))].slice(0, 40),
+    [workouts]
+  );
   const shown = useMemo(() => {
     if (!all) return [];
     if (filter === 'recent') {
       const byId = new Map(all.map((e) => [e.id, e]));
-      return searchExercises(recentIds.map((id) => byId.get(id)).filter((e): e is Exercise => e != null), query);
+      return searchExercises(
+        recentIds.map((id) => byId.get(id)).filter((e): e is Exercise => e != null),
+        query
+      );
     }
     const list = filter === 'all' ? all : filter === 'mine' ? all.filter((e) => e.custom) : all.filter((e) => e.group === filter);
     if (!query && filter === 'all') return usualFirst(all, recentIds, POPULAR_EXERCISES);
@@ -56,7 +64,16 @@ export default function ExerciseLibrary() {
     <ListScreen
       title={picking ? 'Choose an exercise' : 'Exercise library'}
       back="/wellness/workouts"
-      right={<Button size="s" kind="secondary" icon="plus" label="Add your own" onPress={() => setAdding(true)} testID="add-own-exercise" />}
+      right={
+        <Button
+          size="s"
+          kind="secondary"
+          icon="plus"
+          label={compact ? 'Add own' : 'Add your own'}
+          onPress={() => setAdding(true)}
+          testID="add-own-exercise"
+        />
+      }
       header={
         <View style={{ gap: 12 }}>
           <SearchField value={text} onChange={setText} placeholder="Search exercises" testID="exercise-search" />
@@ -109,7 +126,9 @@ export default function ExerciseLibrary() {
           )}
         </>
       }
-      footer={<CustomExerciseSheet open={adding} onClose={() => setAdding(false)} name={text} onSaved={(ex) => picking && choose(ex)} />}
+      footer={
+        <CustomExerciseSheet open={adding} onClose={() => setAdding(false)} name={text} onSaved={(ex) => picking && choose(ex)} />
+      }
     />
   );
 }

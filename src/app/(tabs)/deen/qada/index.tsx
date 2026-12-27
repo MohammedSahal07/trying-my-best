@@ -38,10 +38,7 @@ export default function QadaScreen() {
   const firstOwed = PRAYERS.find((p) => totals[p.id].outstanding > 0)?.id ?? 'fajr';
 
   return (
-    <Screen
-      title="Qada"
-      subtitle="Missed prayers you still plan to make up."
-      back="/deen">
+    <Screen title="Qada" subtitle="Missed prayers you still plan to make up." back="/deen">
       <View style={{ gap: 6 }}>
         <T v="hero" testID="qada-total">
           {formatNumber(all)}
@@ -51,10 +48,7 @@ export default function QadaScreen() {
 
       <View style={styles.balances}>
         {PRAYERS.map((p) => (
-          <View
-            key={p.id}
-            style={styles.balance}
-            aria-label={`${p.name}: ${totals[p.id].outstanding} outstanding`}>
+          <View key={p.id} style={styles.balance} aria-label={`${p.name}: ${totals[p.id].outstanding} outstanding`}>
             <Badge icon={prayerHue[p.id].icon as IconName} hue={prayerHue[p.id]} size={40} />
             <T v="h2" tabular testID={`qada-${p.id}`} numberOfLines={1}>
               {formatNumber(totals[p.id].outstanding)}
@@ -96,7 +90,11 @@ export default function QadaScreen() {
                 note={`${formatDate(e.start)} to ${formatDate(e.end)}, ${plural(daysBetween(e.start, e.end), 'day')}`}
                 right={
                   <View style={{ flexDirection: 'row' }}>
-                    <IconButton icon="pencil-simple" label="Edit this past entry" onPress={() => router.push({ pathname: '/deen/qada/calculator', params: { id } })} />
+                    <IconButton
+                      icon="pencil-simple"
+                      label="Edit this past entry"
+                      onPress={() => router.push({ pathname: '/deen/qada/calculator', params: { id } })}
+                    />
                     <IconButton
                       icon="trash"
                       label="Delete this past entry"
@@ -129,7 +127,11 @@ export default function QadaScreen() {
                 note={relativeDay(m.date)}
                 right={
                   <View style={{ flexDirection: 'row' }}>
-                    <IconButton icon="pencil-simple" label="Edit this make-up entry" onPress={() => setSheet({ open: true, prayer: m.prayer, editId: id })} />
+                    <IconButton
+                      icon="pencil-simple"
+                      label="Edit this make-up entry"
+                      onPress={() => setSheet({ open: true, prayer: m.prayer, editId: id })}
+                    />
                     <IconButton
                       icon="trash"
                       label="Delete this make-up entry"
@@ -153,12 +155,26 @@ export default function QadaScreen() {
 
       <History />
 
-      <MakeupSheet key={`${sheet.open}-${sheet.editId}-${sheet.prayer}`} {...sheet} onClose={() => setSheet((s) => ({ ...s, open: false }))} />
+      <MakeupSheet
+        key={`${sheet.open}-${sheet.editId}-${sheet.prayer}`}
+        {...sheet}
+        onClose={() => setSheet((s) => ({ ...s, open: false }))}
+      />
     </Screen>
   );
 }
 
-function MakeupSheet({ open, prayer: initial, editId, onClose }: { open: boolean; prayer: PrayerId; editId?: string; onClose: () => void }) {
+function MakeupSheet({
+  open,
+  prayer: initial,
+  editId,
+  onClose,
+}: {
+  open: boolean;
+  prayer: PrayerId;
+  editId?: string;
+  onClose: () => void;
+}) {
   const totals = useQada();
   const old = useTable('qadaMakeup')[editId ?? ''];
   const [prayer, setPrayer] = useState<PrayerId>(old?.prayer ?? initial);
@@ -183,12 +199,26 @@ function MakeupSheet({ open, prayer: initial, editId, onClose }: { open: boolean
       open={open}
       onClose={onClose}
       title={editId ? 'Edit make-up prayers' : 'Record make-up prayers'}
-      footer={<Button label={editId ? 'Save changes' : 'Save make-up prayers'} disabled={n < 1 || Boolean(error)} onPress={save} testID="save-makeup" />}>
+      footer={
+        <Button
+          label={editId ? 'Save changes' : 'Save make-up prayers'}
+          disabled={n < 1 || Boolean(error)}
+          onPress={save}
+          testID="save-makeup"
+        />
+      }>
       <View style={{ gap: 8 }}>
         <T v="label">Which prayer did you make up?</T>
         <View style={styles.chips} role="radiogroup" aria-label="Prayer">
           {PRAYERS.map((p) => (
-            <Chip key={p.id} role="radio" label={p.name} on={prayer === p.id} onPress={() => setPrayer(p.id)} testID={`makeup-${p.id}`} />
+            <Chip
+              key={p.id}
+              role="radio"
+              label={p.name}
+              on={prayer === p.id}
+              onPress={() => setPrayer(p.id)}
+              testID={`makeup-${p.id}`}
+            />
           ))}
         </View>
       </View>

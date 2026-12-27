@@ -33,7 +33,11 @@ writeFileSync(
       background_color: '#FFFFFF',
       theme_color: '#FFFFFF',
       categories: ['lifestyle', 'health'],
-      icons: [icon('icon-192.png', '192x192', 'any'), icon('icon-512.png', '512x512', 'any'), icon('maskable-512.png', '512x512', 'maskable')],
+      icons: [
+        icon('icon-192.png', '192x192', 'any'),
+        icon('icon-512.png', '512x512', 'any'),
+        icon('maskable-512.png', '512x512', 'maskable'),
+      ],
       shortcuts: [
         { name: 'Record Salah', url: `${base}/deen/salah` },
         { name: 'Log a workout', url: `${base}/wellness/workouts/log` },
@@ -47,7 +51,8 @@ writeFileSync(
 
 /* ---------- Offline copy ---------- */
 
-const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+const walk = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
 const files = walk(dist)
   .map((f) => relative(dist, f).split(sep).join('/'))
   .filter((f) => !/\.map$|^sw\.js$|^404\.html$|^metadata\.json$|^\.nojekyll$/.test(f))
@@ -98,4 +103,6 @@ self.addEventListener('fetch', (event) => {
 copyFileSync(indexPath, join(dist, '404.html'));
 writeFileSync(join(dist, '.nojekyll'), '');
 const size = files.reduce((n, f) => n + readFileSync(join(dist, f)).length, 0);
-console.log(`Ready: ${files.length} files, ${(size / 1024 / 1024).toFixed(1)} MB, version ${version}${base ? `, for ${base}` : ''}`);
+console.log(
+  `Ready: ${files.length} files, ${(size / 1024 / 1024).toFixed(1)} MB, version ${version}${base ? `, for ${base}` : ''}`
+);

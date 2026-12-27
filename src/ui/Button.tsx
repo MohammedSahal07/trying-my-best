@@ -17,18 +17,7 @@ type ButtonProps = {
   testID?: string;
 };
 
-export function Button({
-  label,
-  onPress,
-  kind = 'primary',
-  icon,
-  size = 'm',
-  disabled,
-  busy,
-  fill,
-  style,
-  testID,
-}: ButtonProps) {
+export function Button({ label, onPress, kind = 'primary', icon, size = 'm', disabled, busy, fill, style, testID }: ButtonProps) {
   const ink = kind === 'primary' ? '#FFFFFF' : kind === 'danger' ? color.danger : color.ink;
   return (
     <Tap

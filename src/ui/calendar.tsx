@@ -16,6 +16,7 @@ import {
 import type { DateStr } from '@/core/types';
 import { useWeekStart } from '@/data/actions';
 import { monthCells, weekdayRow } from './DatePicker';
+import { useLayout } from './layout';
 import { T } from './T';
 import { Tap } from './Tap';
 import { color, type Hue } from './theme';
@@ -40,6 +41,7 @@ export function RecordCalendar(props: Props) {
 
 function DaysView({ range, renderDay, describe, onDay }: Props) {
   const weekStart = useWeekStart();
+  const { small } = useLayout();
   const now = today();
   const cells: (DateStr | null)[] = [];
   for (let d = startOfWeek(range.start, weekStart); d < range.start; d = addDays(d, 1)) cells.push(null);
@@ -66,7 +68,7 @@ function DaysView({ range, renderDay, describe, onDay }: Props) {
                 onPress={() => onDay(d)}
                 aria-label={`${formatDate(d, { weekday: true })}. ${d > now ? 'Not yet' : describe(d)}`}
                 style={styles.dayBox}>
-                {renderDay(d, 42)}
+                {renderDay(d, small ? 36 : 42)}
                 <View style={[StyleSheet.absoluteFill, styles.center]} pointerEvents="none">
                   <T v="small" tabular color={color.ink} medium={d === now} style={{ fontSize: 12.5 }}>
                     {parts(d).day}
@@ -136,7 +138,8 @@ export function AmountDay({ value, max, hue, size }: { value: number | null; max
   if (value == null) return <View style={[styles.empty, { width: size, height: size, borderRadius: size / 2 }]} />;
   const strength = max > 0 ? 0.22 + 0.5 * Math.min(1, value / max) : 0.22;
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', borderWidth: 1.5, borderColor: hue.solid }}>
+    <View
+      style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', borderWidth: 1.5, borderColor: hue.solid }}>
       <View style={{ flex: 1, backgroundColor: hue.solid, opacity: strength }} />
     </View>
   );

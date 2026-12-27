@@ -74,7 +74,10 @@ function Details<T extends { date: DateStr }>({
   const buckets = bucketsFor(range, weekStart);
   const ofDay = day ? all.filter((i) => i.date === day) : [];
   return (
-    <Screen title={title} back="/wellness" right={<Button size="s" label="Record" icon="plus" onPress={() => router.push(record)} />}>
+    <Screen
+      title={title}
+      back="/wellness"
+      right={<Button size="s" label="Record" icon="plus" onPress={() => router.push(record)} />}>
       <RangePicker range={range} onChange={setRange} withDay />
       {filter}
       <View style={{ gap: 4 }}>
@@ -91,7 +94,9 @@ function Details<T extends { date: DateStr }>({
           onDay={setDay}
           renderDay={(d, size) => <AmountDay value={byDay.get(d) ?? null} max={max} hue={h} size={size} />}
           dayColor={(d) => (byDay.has(d) ? h.solid : null)}
-          describe={(d) => (byDay.has(d) ? format(byDay.get(d)!) : recorded.has(d) ? `Recorded, without ${unit}` : 'Not recorded')}
+          describe={(d) =>
+            byDay.has(d) ? format(byDay.get(d)!) : recorded.has(d) ? `Recorded, without ${unit}` : 'Not recorded'
+          }
         />
       </Section>
       {children}
@@ -290,7 +295,11 @@ function FoodItems() {
       range={range}
       setRange={setRange}
       figure={items.length ? plural(items.length, 'entry', 'entries') : 'Not recorded'}
-      sentence={items.length ? `Saved on ${plural(n, 'day')}. ${plural(drinks, 'was', 'were')} in Drinks.` : 'No food or drinks saved for these dates.'}
+      sentence={
+        items.length
+          ? `Saved on ${plural(n, 'day')}. ${plural(drinks, 'was', 'were')} in Drinks.`
+          : 'No food or drinks saved for these dates.'
+      }
       renderDay={(list: FoodEntry[]) => <FoodList items={list} showMeal />}>
       {rows.length ? (
         <Section title="Logged most often" gap={4}>
@@ -348,8 +357,12 @@ function Nutrition() {
           : t.total == null
             ? `None of these entries has a value for ${label.toLowerCase()}.`
             : [
-                daysKnown > 1 ? `About ${show(t.total / daysKnown)} a day on the ${daysKnown} days you recorded.` : 'Recorded on 1 day.',
-                gaps ? `${plural(gaps, 'entry has', 'entries have')} no value for ${label.toLowerCase()}, so the real total is higher.` : '',
+                daysKnown > 1
+                  ? `About ${show(t.total / daysKnown)} a day on the ${daysKnown} days you recorded.`
+                  : 'Recorded on 1 day.',
+                gaps
+                  ? `${plural(gaps, 'entry has', 'entries have')} no value for ${label.toLowerCase()}, so the real total is higher.`
+                  : '',
               ].join(' ')
       }
       renderDay={(list: FoodEntry[]) => <FoodList items={list} showMeal />}>
@@ -365,7 +378,9 @@ function Nutrition() {
                     <T v="small">No data</T>
                   ) : (
                     <>
-                      {n > 1 ? <T v="small">{`${formatNumber(totals[x.key].total! / n, x.key === 'kcal' ? 0 : 1)} ${x.unit} a day`}</T> : null}
+                      {n > 1 ? (
+                        <T v="small">{`${formatNumber(totals[x.key].total! / n, x.key === 'kcal' ? 0 : 1)} ${x.unit} a day`}</T>
+                      ) : null}
                       <T v="label" tabular style={{ minWidth: 92, textAlign: 'right' }}>
                         {`${formatNumber(totals[x.key].total!, x.key === 'kcal' ? 0 : 1)} ${x.unit}`}
                       </T>

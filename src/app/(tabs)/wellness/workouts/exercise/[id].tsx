@@ -45,7 +45,11 @@ export default function ExercisePage() {
   if (!ex) {
     return (
       <Screen title="Exercise" back="/wellness/workouts/library">
-        {all ? <T>This exercise is not in the library any more.</T> : <Loading what="The exercise library" failed={failed} retry={retry} />}
+        {all ? (
+          <T>This exercise is not in the library any more.</T>
+        ) : (
+          <Loading what="The exercise library" failed={failed} retry={retry} />
+        )}
       </Screen>
     );
   }

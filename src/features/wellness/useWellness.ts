@@ -13,12 +13,24 @@ const newestFirst = <T extends { date: string; addedAt: number }>(a: T, b: T) =>
 
 export function useWorkouts(): Workout[] {
   const table = useTable('workout');
-  return useMemo(() => Object.entries(table).map(([id, r]) => ({ id, ...r })).sort(newestFirst), [table]);
+  return useMemo(
+    () =>
+      Object.entries(table)
+        .map(([id, r]) => ({ id, ...r }))
+        .sort(newestFirst),
+    [table]
+  );
 }
 
 export function useFoodLog(): FoodEntry[] {
   const table = useTable('foodLog');
-  return useMemo(() => Object.entries(table).map(([id, r]) => ({ id, ...r })).sort(newestFirst), [table]);
+  return useMemo(
+    () =>
+      Object.entries(table)
+        .map(([id, r]) => ({ id, ...r }))
+        .sort(newestFirst),
+    [table]
+  );
 }
 
 export function useWorkoutsIn(range: Range) {

@@ -112,9 +112,18 @@ export function NumberField({
     onChange(String(Math.round(next * 100) / 100));
   };
   const box = (
-    <View style={[styles.numberBox, big && styles.numberBoxBig, focus && styles.focus, error ? { borderColor: color.danger } : null]}>
+    <View
+      style={[styles.numberBox, big && styles.numberBoxBig, focus && styles.focus, error ? { borderColor: color.danger } : null]}>
       {steps ? (
-        <IconButton icon="minus" label={`${label}: less`} onPress={() => bump(-steps)} bg="#FFFFFF" size={big ? 48 : 38} iconSize={18} weight="bold" />
+        <IconButton
+          icon="minus"
+          label={`${label}: less`}
+          onPress={() => bump(-steps)}
+          bg="#FFFFFF"
+          size={big ? 48 : 38}
+          iconSize={18}
+          weight="bold"
+        />
       ) : null}
       <View style={styles.numberMiddle}>
         <TextInput
@@ -130,12 +139,24 @@ export function NumberField({
           onFocus={() => setFocus(true)}
           onBlur={() => setFocus(false)}
           onSubmitEditing={onSubmit}
-          style={[styles.number, big && styles.numberBig, { width: Math.max(big ? 56 : 34, (value || placeholder).length * (big ? 29 : 13) + (big ? 14 : 12)) }]}
+          style={[
+            styles.number,
+            big && styles.numberBig,
+            { width: Math.max(big ? 56 : 34, (value || placeholder).length * (big ? 29 : 13) + (big ? 14 : 12)) },
+          ]}
         />
         {unit ? <T v={big ? 'body' : 'small'}>{unit}</T> : null}
       </View>
       {steps ? (
-        <IconButton icon="plus" label={`${label}: more`} onPress={() => bump(steps)} bg="#FFFFFF" size={big ? 48 : 38} iconSize={18} weight="bold" />
+        <IconButton
+          icon="plus"
+          label={`${label}: more`}
+          onPress={() => bump(steps)}
+          bg="#FFFFFF"
+          size={big ? 48 : 38}
+          iconSize={18}
+          weight="bold"
+        />
       ) : null}
     </View>
   );

@@ -41,21 +41,26 @@ const VARIETY_FIRST =
 const TOKEN_FIX = [
   [/^(cooked )?dry heat$/i, 'baked or grilled'],
   [/^boiled(, or baked)?$/i, 'boiled'],
-  [/^without salt$|^without added salt$|^no salt added$|^unenriched$|^enriched$|^mature seeds$|^drained( solids)?$|^drained$|^solids$|^sulfured$|^mixed species$|^all commercial varieties$|^all varieties$|^year round average$|^regular$|^globe or french$|^all areas$|^chinese preserving melon$|^common$|^all types$|^uncooked$|^plain$|^without added sugar$|^sectioned$|^flesh and skin$|^flesh$|^without salt added$|^ripe$|^dried \(desiccated\)$/i, ''],
+  [
+    /^without salt$|^without added salt$|^no salt added$|^unenriched$|^enriched$|^mature seeds$|^drained( solids)?$|^drained$|^solids$|^sulfured$|^mixed species$|^all commercial varieties$|^all varieties$|^year round average$|^regular$|^globe or french$|^all areas$|^chinese preserving melon$|^common$|^all types$|^uncooked$|^plain$|^without added sugar$|^sectioned$|^flesh and skin$|^flesh$|^without salt added$|^ripe$|^dried \(desiccated\)$/i,
+    '',
+  ],
   [/^canned or bottled$/i, 'packaged'],
   [/^unheated$/i, ''],
   [/^kernels cut off cob$/i, 'kernels'],
   [/^frozen$/i, 'frozen'],
 ];
 
-const PLACE_NAMES = /\b(west indian|tahitian|new zealand|american|hawaii|atlantic|pacific|alaska|chinese|japanese|european|spanish|italian|hawaiian|greenland|hungarian|swiss|savoy|brazil|valencia|virginia|california|brussels|jerusalem|bartlett|bosc|anjou|thompson|asian|medjool|deglet noor|granny smith|fuji|gala|welsh|scotch|english)\b/gi;
+const PLACE_NAMES =
+  /\b(west indian|tahitian|new zealand|american|hawaii|atlantic|pacific|alaska|chinese|japanese|european|spanish|italian|hawaiian|greenland|hungarian|swiss|savoy|brazil|valencia|virginia|california|brussels|jerusalem|bartlett|bosc|anjou|thompson|asian|medjool|deglet noor|granny smith|fuji|gala|welsh|scotch|english)\b/gi;
 
 function tidyName(desc) {
   if (P.NAME_FIX[desc]) return P.NAME_FIX[desc];
   let s = desc
     .replace(/^(Fish|Nuts|Seeds|Spices|Beverages|Cereals|Snacks), /, '')
-    .replace(/\s*\((liquid expressed|liquid from|includes|bulb and|may have|pak-|danish|slip skin|european type)[^)]*\)/gi, (m) =>
-      /pak-/.test(m) ? ' (pak choi)' : ''
+    .replace(
+      /\s*\((liquid expressed|liquid from|includes|bulb and|may have|pak-|danish|slip skin|european type)[^)]*\)/gi,
+      (m) => (/pak-/.test(m) ? ' (pak choi)' : '')
     )
     .replace(/, prepared with calcium sulfate and magnesium chloride \(nigari\)/, '')
     .replace(/, cooked, boiled/g, ', boiled')
@@ -80,15 +85,17 @@ function tidyName(desc) {
     })
     .filter(Boolean)
     .map((t) => t.replace(/^\(([^)]*)\)$/, '$1'));
-  if (parts.length > 1 && VARIETY_FIRST.test(parts[0]) && !/^(raw|boiled|canned|frozen|dried|baked|cooked|packaged|with|without|sprouted|immature|pickled|steamed|sauteed|from|peeled|navels|stir-fried|freeze|green or|sour \(|dill)/i.test(parts[1])) {
+  if (
+    parts.length > 1 &&
+    VARIETY_FIRST.test(parts[0]) &&
+    !/^(raw|boiled|canned|frozen|dried|baked|cooked|packaged|with|without|sprouted|immature|pickled|steamed|sauteed|from|peeled|navels|stir-fried|freeze|green or|sour \(|dill)/i.test(
+      parts[1]
+    )
+  ) {
     const [head, variety, ...rest] = parts;
     parts = [`${variety} ${head.toLowerCase()}`, ...rest];
   }
-  s = parts
-    .join(', ')
-    .replace(/\s+/g, ' ')
-    .replace(/ ,/g, ',')
-    .trim();
+  s = parts.join(', ').replace(/\s+/g, ' ').replace(/ ,/g, ',').trim();
   s = s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
   s = s.replace(PLACE_NAMES, (m) => m.replace(/\b[a-z]/g, (c) => c.toUpperCase()));
   return s.charAt(0).toUpperCase() + s.slice(1);
@@ -172,7 +179,7 @@ const RENAMES = [
   [/^Tilapia/, 'Tilapia'],
 ];
 
-const SMALL = { '.25': '¼', '.5': '½', '.75': '¾', '.333': '⅓', '.33': '⅓', '1.5': '1½' };
+const SMALL = { '.25': '¼', '.5': '½', '.75': '¾', '.333': '⅓', '.33': '⅓', 1.5: '1½' };
 
 /** Cup and spoon sizes are US ones. Ounces are left out because grams are always offered. */
 function tidyPortion([grams, raw]) {
@@ -184,7 +191,8 @@ function tidyPortion([grams, raw]) {
     .replace(/\btsp\b/i, 'teaspoon')
     .replace(/^1 serving,\s*/i, '')
     .trim();
-  if (/\boz\b|\blb\b|\bpound|\bnlea\b|inch|"|package|container|\bcan\b|cubic|quart|\bpkg|^1 serving$|unit/i.test(label)) return null;
+  if (/\boz\b|\blb\b|\bpound|\bnlea\b|inch|"|package|container|\bcan\b|cubic|quart|\bpkg|^1 serving$|unit/i.test(label))
+    return null;
   const m = label.match(/^(\d*\.?\d+)\s+(.*)$/);
   if (m) label = `${SMALL[m[1]] ?? m[1]} ${m[2]}`;
   label = label.replace(/,\s*/g, ', ').replace(/[, ]+$/, '');
@@ -286,7 +294,10 @@ for (const dish of DISHES) {
   }
   const cooked = raw * dish.left;
   add({
-    id: `dish:${dish.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`,
+    id: `dish:${dish.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')}`,
     name: dish.name,
     category: SAME_SHELF[dish.category] ?? dish.category,
     art: dish.art,

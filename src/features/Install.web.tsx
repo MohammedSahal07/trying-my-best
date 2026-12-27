@@ -22,14 +22,24 @@ window.addEventListener('appinstalled', () => {
 });
 
 const installed = () =>
-  window.matchMedia('(display-mode: standalone), (display-mode: window-controls-overlay)').matches || (navigator as { standalone?: boolean }).standalone === true;
+  window.matchMedia('(display-mode: standalone), (display-mode: window-controls-overlay)').matches ||
+  (navigator as { standalone?: boolean }).standalone === true;
 
 function stepsFor(): string[] {
   const ua = navigator.userAgent;
   const apple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  if (apple) return ['Open this page in Safari.', 'Tap the Share button (a square with an arrow).', 'Choose “Add to Home Screen”, then “Add”.'];
+  if (apple)
+    return [
+      'Open this page in Safari.',
+      'Tap the Share button (a square with an arrow).',
+      'Choose “Add to Home Screen”, then “Add”.',
+    ];
   if (/Android/.test(ua)) return ['Open the browser menu (three dots).', 'Choose “Install app” or “Add to Home screen”.'];
-  return ['Open this page in Chrome or Edge.', 'Click the install button at the right end of the address bar.', 'Choose “Install”.'];
+  return [
+    'Open this page in Chrome or Edge.',
+    'Click the install button at the right end of the address bar.',
+    'Choose “Install”.',
+  ];
 }
 
 export function InstallHelp() {

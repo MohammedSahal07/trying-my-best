@@ -65,16 +65,7 @@ export type CommitmentKey = 'movies' | 'songs';
 export type CommitmentRec = { key: CommitmentKey; date: DateStr; kept: boolean };
 
 export type ExerciseGroup =
-  | 'strength'
-  | 'bodyweight'
-  | 'cardio'
-  | 'walking'
-  | 'running'
-  | 'cycling'
-  | 'swimming'
-  | 'stretching'
-  | 'mobility'
-  | 'sports';
+  'strength' | 'bodyweight' | 'cardio' | 'walking' | 'running' | 'cycling' | 'swimming' | 'stretching' | 'mobility' | 'sports';
 
 export type WorkoutSet = { reps?: number; weightKg?: number };
 export type Effort = 'light' | 'moderate' | 'vigorous';

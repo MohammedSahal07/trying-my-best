@@ -283,7 +283,13 @@ function Features() {
 
   const tiles: { label: string; note: string; icon: IconName; h: Hue; href: Href }[] = [
     { label: 'Salah', note: `${recordedToday} of 5 recorded today`, icon: 'mosque', h: hue.salah, href: '/deen/salah' },
-    { label: 'Qada', note: qada ? `${formatNumber(qada)} outstanding` : 'None outstanding', icon: 'clock-counter-clockwise', h: hue.qada, href: '/deen/qada' },
+    {
+      label: 'Qada',
+      note: qada ? `${formatNumber(qada)} outstanding` : 'None outstanding',
+      icon: 'clock-counter-clockwise',
+      h: hue.qada,
+      href: '/deen/qada',
+    },
     {
       label: 'Qur’an',
       note: quran.length ? `${formatMinutes(quran.reduce((n, e) => n + e.minutes, 0))} read today` : 'Reading and listening time',
@@ -291,9 +297,27 @@ function Features() {
       h: hue.reading,
       href: '/deen/quran',
     },
-    { label: 'Dhikr', note: dhikrItems ? `${dhikrToday} of ${dhikrItems} counted today` : 'Add your own', icon: 'beads', h: hue.dhikr, href: '/deen/dhikr' },
-    { label: 'Du’a', note: duaItems ? `${duaToday} of ${duaItems} counted today` : 'Add your own', icon: 'hand-heart', h: hue.dua, href: '/deen/dua' },
-    { label: 'Personal Commitments', note: `${kept} of 2 recorded today`, icon: 'shield-check', h: hue.commitments, href: '/deen/commitments' },
+    {
+      label: 'Dhikr',
+      note: dhikrItems ? `${dhikrToday} of ${dhikrItems} counted today` : 'Add your own',
+      icon: 'beads',
+      h: hue.dhikr,
+      href: '/deen/dhikr',
+    },
+    {
+      label: 'Du’a',
+      note: duaItems ? `${duaToday} of ${duaItems} counted today` : 'Add your own',
+      icon: 'hand-heart',
+      h: hue.dua,
+      href: '/deen/dua',
+    },
+    {
+      label: 'Personal Commitments',
+      note: `${kept} of 2 recorded today`,
+      icon: 'shield-check',
+      h: hue.commitments,
+      href: '/deen/commitments',
+    },
   ];
   const across = width >= 760 ? 3 : 2;
   return (
@@ -301,7 +325,10 @@ function Features() {
       <View style={styles.tiles}>
         {tiles.map((t) => (
           <View key={t.label} style={{ width: `${100 / across}%`, padding: 5 }}>
-            <Tap onPress={() => router.push(t.href)} style={[styles.tile, { backgroundColor: t.h.soft }]} aria-label={`${t.label}. ${t.note}`}>
+            <Tap
+              onPress={() => router.push(t.href)}
+              style={[styles.tile, { backgroundColor: t.h.soft }]}
+              aria-label={`${t.label}. ${t.note}`}>
               <Icon name={t.icon} size={34} color={t.h.deep} weight="duotone" />
               <View style={{ gap: 1 }}>
                 <T v="h3" color={t.h.deep}>

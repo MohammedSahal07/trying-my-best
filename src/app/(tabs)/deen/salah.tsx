@@ -24,9 +24,7 @@ const layout = LinearTransition.duration(200).reduceMotion(ReduceMotion.System);
 export default function SalahScreen() {
   const params = useLocalSearchParams<{ date?: string }>();
   const now = today();
-  const [date, setDate] = useState<DateStr>(
-    params.date && isValidDate(params.date) && params.date <= now ? params.date : now
-  );
+  const [date, setDate] = useState<DateStr>(params.date && isValidDate(params.date) && params.date <= now ? params.date : now);
   const table = useTable('salah');
   const router = useRouter();
   const recorded = Object.keys(salahDay(table, date)).length;
@@ -36,8 +34,20 @@ export default function SalahScreen() {
       title="Salah"
       subtitle="Choose one answer for each prayer. You can change it at any time."
       back="/deen"
-      right={<Button kind="secondary" size="s" label="Progress" icon="calendar-dots" onPress={() => router.push('/deen/details/salah')} />}>
-      <DayStrip date={date} onChange={setDate} mark={(d) => <DayRing day={salahDay(table, d)} size={22} stroke={3} faint={d > now} />} />
+      right={
+        <Button
+          kind="secondary"
+          size="s"
+          label="Progress"
+          icon="calendar-dots"
+          onPress={() => router.push('/deen/details/salah')}
+        />
+      }>
+      <DayStrip
+        date={date}
+        onChange={setDate}
+        mark={(d) => <DayRing day={salahDay(table, d)} size={22} stroke={3} faint={d > now} />}
+      />
       <View style={{ alignItems: 'center', gap: 4 }}>
         <T v="small" aria-live="polite">
           {recorded ? `${recorded} of 5 prayers recorded` : 'Not recorded yet'}
@@ -69,7 +79,12 @@ function PrayerCard({ date, prayer }: { date: DateStr; prayer: PrayerId }) {
     const r = saveSalah(date, prayer, status);
     const base = `${name}: ${statusLabel(status)}.`;
     if (status === 'missed') {
-      announce(r.change > 0 ? `${base} 1 added to your ${name} Qada total.` : `${base} Already in your Qada total, so nothing was added.`, r);
+      announce(
+        r.change > 0
+          ? `${base} 1 added to your ${name} Qada total.`
+          : `${base} Already in your Qada total, so nothing was added.`,
+        r
+      );
     } else if (r.change < 0) {
       announce(`${base} Corrected: 1 removed from your ${name} Qada total.`, r);
     } else if (r.change > 0) {
@@ -129,13 +144,19 @@ function PrayerCard({ date, prayer }: { date: DateStr; prayer: PrayerId }) {
         </Animated.View>
       ) : null}
       {rec?.status === 'qada' && rec.missedAt ? (
-        <Animated.View entering={FadeIn.duration(200).reduceMotion(ReduceMotion.System)} style={{ gap: 8, alignItems: 'flex-start' }}>
+        <Animated.View
+          entering={FadeIn.duration(200).reduceMotion(ReduceMotion.System)}
+          style={{ gap: 8, alignItems: 'flex-start' }}>
           <T v="small">
-            This prayer is still in your Qada total, because you first chose “Didn’t pray”. Record the make-up in the Qada
-            section to take it off.
+            This prayer is still in your Qada total, because you first chose “Didn’t pray”. Record the make-up in the Qada section
+            to take it off.
           </T>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            <Button size="s" label="Open Qada" onPress={() => router.push({ pathname: '/deen/qada', params: { makeup: prayer } })} />
+            <Button
+              size="s"
+              label="Open Qada"
+              onPress={() => router.push({ pathname: '/deen/qada', params: { makeup: prayer } })}
+            />
             <Button
               size="s"
               kind="secondary"

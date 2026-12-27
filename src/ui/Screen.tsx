@@ -109,7 +109,15 @@ export const Divider = () => <View style={{ height: 1, backgroundColor: color.li
 /** A round, softly coloured badge around an icon. */
 export function Badge({ icon, hue, size = 44 }: { icon: IconName; hue: Hue; size?: number }) {
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: hue.soft, alignItems: 'center', justifyContent: 'center' }}>
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: hue.soft,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}>
       <Icon name={icon} size={size * 0.54} color={hue.deep} weight="duotone" />
     </View>
   );
@@ -149,9 +157,19 @@ export function Row({
       ) : null}
     </>
   );
-  if (!onPress) return <View style={styles.row}>{inner}{right}</View>;
+  if (!onPress)
+    return (
+      <View style={styles.row}>
+        {inner}
+        {right}
+      </View>
+    );
   const main = (
-    <Tap onPress={onPress} squeeze={0.985} style={[styles.row, { flex: right ? 1 : undefined }]} aria-label={label ?? [title, value, note].filter(Boolean).join('. ')}>
+    <Tap
+      onPress={onPress}
+      squeeze={0.985}
+      style={[styles.row, { flex: right ? 1 : undefined }]}
+      aria-label={label ?? [title, value, note].filter(Boolean).join('. ')}>
       {inner}
       {right ? null : <Icon name="caret-right" size={15} weight="bold" color="#A0A0A9" />}
     </Tap>
@@ -208,7 +226,15 @@ export function Empty({
   );
 }
 
-export function Note({ children, tone = 'plain', icon = 'info' }: { children: ReactNode; tone?: 'plain' | 'warn' | 'good' | 'bad'; icon?: IconName }) {
+export function Note({
+  children,
+  tone = 'plain',
+  icon = 'info',
+}: {
+  children: ReactNode;
+  tone?: 'plain' | 'warn' | 'good' | 'bad';
+  icon?: IconName;
+}) {
   const look = {
     plain: [color.wash, color.body],
     warn: [color.warnSoft, color.warnInk],
@@ -220,7 +246,15 @@ export function Note({ children, tone = 'plain', icon = 'info' }: { children: Re
       <View style={{ paddingTop: 1 }}>
         <Icon name={icon} size={19} color={look[1]} />
       </View>
-      <View style={{ flex: 1, gap: 8 }}>{typeof children === 'string' ? <T v="small" color={look[1]}>{children}</T> : children}</View>
+      <View style={{ flex: 1, gap: 8 }}>
+        {typeof children === 'string' ? (
+          <T v="small" color={look[1]}>
+            {children}
+          </T>
+        ) : (
+          children
+        )}
+      </View>
     </View>
   );
 }
@@ -230,9 +264,25 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', minHeight: 48 },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, minHeight: 48, paddingTop: 4 },
   sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 32 },
-  footer: { borderTopWidth: 1, borderTopColor: color.line, paddingHorizontal: 18, paddingVertical: 12, alignItems: 'center', backgroundColor: '#FFFFFF' },
+  footer: {
+    borderTopWidth: 1,
+    borderTopColor: color.line,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+  },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 62, paddingVertical: 9 },
   divided: { borderTopWidth: 1, borderTopColor: color.line },
-  empty: { alignItems: 'center', gap: 16, paddingVertical: 34, paddingHorizontal: 20, borderRadius: radius.l, borderWidth: 1.5, borderColor: color.line, borderStyle: 'dashed' },
+  empty: {
+    alignItems: 'center',
+    gap: 16,
+    paddingVertical: 34,
+    paddingHorizontal: 20,
+    borderRadius: radius.l,
+    borderWidth: 1.5,
+    borderColor: color.line,
+    borderStyle: 'dashed',
+  },
   note: { flexDirection: 'row', gap: 10, borderRadius: radius.m, padding: 14 },
 });

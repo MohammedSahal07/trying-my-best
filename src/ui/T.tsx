@@ -38,10 +38,6 @@ export function T({ v = 'body', color, center, medium, tabular, heading, style, 
     ...(tabular && { fontVariant: ['tabular-nums' as const] }),
   };
   return (
-    <Text
-      {...rest}
-      style={[styles[v], own, style]}
-      {...(heading ? { role: 'heading' as const, 'aria-level': heading } : null)}
-    />
+    <Text {...rest} style={[styles[v], own, style]} {...(heading ? { role: 'heading' as const, 'aria-level': heading } : null)} />
   );
 }

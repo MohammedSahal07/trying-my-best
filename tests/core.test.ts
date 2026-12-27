@@ -42,9 +42,7 @@ class Book {
 
 describe('dates', () => {
   it('knows leap years', () => {
-    expect([2023, 2024, 2025, 2026, 2028, 1900, 2000, 2100].map(d.daysInYear)).toEqual([
-      365, 366, 365, 365, 366, 365, 366, 365,
-    ]);
+    expect([2023, 2024, 2025, 2026, 2028, 1900, 2000, 2100].map(d.daysInYear)).toEqual([365, 366, 365, 365, 366, 365, 366, 365]);
     expect(d.daysBetween('2024-01-01', '2024-12-31')).toBe(366);
     expect(d.daysBetween('2026-01-01', '2026-12-31')).toBe(365);
     expect(d.isValidDate('2024-02-29')).toBe(true);
@@ -193,11 +191,21 @@ describe('past missed-prayer calculator', () => {
     expect(b.owed()).toBe(10);
   });
   it('points out days that have not happened yet', () => {
-    const p = previewPast({ prayers: ['fajr'], start: '2026-01-01', end: '2026-12-31' }, { salah: {}, past: {} }, { now: '2026-12-27' });
+    const p = previewPast(
+      { prayers: ['fajr'], start: '2026-01-01', end: '2026-12-31' },
+      { salah: {}, past: {} },
+      { now: '2026-12-27' }
+    );
     expect(p.futureDays).toBe(4);
     expect(p.totalToAdd).toBe(365);
-    expect(previewPast({ prayers: ['fajr'], start: '2026-01-01', end: '2026-12-27' }, { salah: {}, past: {} }, { now: '2026-12-27' }).futureDays).toBe(0);
-    expect(previewPast({ prayers: ['fajr'], start: '2027-01-01', end: '2027-01-10' }, { salah: {}, past: {} }, { now: '2026-12-27' }).futureDays).toBe(10);
+    expect(
+      previewPast({ prayers: ['fajr'], start: '2026-01-01', end: '2026-12-27' }, { salah: {}, past: {} }, { now: '2026-12-27' })
+        .futureDays
+    ).toBe(0);
+    expect(
+      previewPast({ prayers: ['fajr'], start: '2027-01-01', end: '2027-01-10' }, { salah: {}, past: {} }, { now: '2026-12-27' })
+        .futureDays
+    ).toBe(10);
   });
   it('stays fast for decades of missed prayers', () => {
     const b = new Book();
@@ -226,14 +234,21 @@ describe('summaries', () => {
         ['2026-05-02', false],
         ['2026-05-04', true],
         ['2026-05-05', true],
-      ].map(([date, kept]) => [commitmentId('songs', date as string), { key: 'songs' as const, date: date as string, kept: kept as boolean }])
+      ].map(([date, kept]) => [
+        commitmentId('songs', date as string),
+        { key: 'songs' as const, date: date as string, kept: kept as boolean },
+      ])
     );
     const s = summariseCommitment(t, 'songs', { start: '2026-05-01', end: '2026-05-31' }, '2026-05-06');
     expect(s).toEqual({ days: 6, kept: 3, notKept: 1, notRecorded: 2, current: 2, totalKept: 3 });
     expect(summariseCommitment(t, 'movies', { start: '2026-05-01', end: '2026-05-31' }, '2026-05-06').kept).toBe(0);
   });
   it('keeps empty days as null in charts', () => {
-    const items = [{ date: '2026-05-01', minutes: 10 }, { date: '2026-05-01', minutes: 5 }, { date: '2026-05-03', minutes: 0 }];
+    const items = [
+      { date: '2026-05-01', minutes: 10 },
+      { date: '2026-05-01', minutes: 5 },
+      { date: '2026-05-03', minutes: 0 },
+    ];
     const range = { mode: 'custom' as const, start: '2026-05-01', end: '2026-05-03' };
     expect(perBucket(items, (i) => i.minutes, d.bucketsFor(range))).toEqual([15, null, 0]);
     expect(sumByDay(items, (i) => i.minutes, range, '2026-05-03')).toEqual({ total: 15, daysRecorded: 2, days: 3 });
@@ -265,7 +280,13 @@ describe('calorie estimates', () => {
 });
 
 describe('workouts and food', () => {
-  const item = (o: Partial<WorkoutItem>): WorkoutItem => ({ exerciseId: 'x', name: 'X', group: 'strength', art: 'dumbbell', ...o });
+  const item = (o: Partial<WorkoutItem>): WorkoutItem => ({
+    exerciseId: 'x',
+    name: 'X',
+    group: 'strength',
+    art: 'dumbbell',
+    ...o,
+  });
   const rec = (o: Partial<WorkoutRec>): WorkoutRec => ({ date: '2026-03-01', items: [], addedAt: 1, ...o });
 
   it('adds up workouts and keeps "nothing entered" apart from zero', () => {
@@ -298,7 +319,11 @@ describe('workouts and food', () => {
   });
 
   it('changes the amount of a saved food and leaves unknown values unknown', () => {
-    const entry = { quantity: 2, grams: 200, totals: { kcal: 100, protein: null, carbs: 20, fat: 1, fibre: null, sugar: null, salt: 0 } } as FoodLogRec;
+    const entry = {
+      quantity: 2,
+      grams: 200,
+      totals: { kcal: 100, protein: null, carbs: 20, fat: 1, fibre: null, sugar: null, salt: 0 },
+    } as FoodLogRec;
     expect(rescaleLog(entry, 3)).toEqual({
       quantity: 3,
       grams: 300,

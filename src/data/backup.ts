@@ -28,7 +28,15 @@ export function readBackup(text: string): Backup['records'] {
   if (file.version !== 1) throw new Error('This backup was made by a newer version of the app. Update the app first.');
   const kinds = new Set<string>(KINDS);
   return file.records.filter(
-    (r) => r && typeof r.id === 'string' && r.id.length > 0 && r.id.length <= 200 && kinds.has(r.kind) && r.data != null && typeof r.data === 'object' && Number.isFinite(r.updatedAt)
+    (r) =>
+      r &&
+      typeof r.id === 'string' &&
+      r.id.length > 0 &&
+      r.id.length <= 200 &&
+      kinds.has(r.kind) &&
+      r.data != null &&
+      typeof r.data === 'object' &&
+      Number.isFinite(r.updatedAt)
   );
 }
 

@@ -63,8 +63,8 @@ export function SalahCalendar({
       />
       {short ? (
         <T v="small">
-          Each circle starts with Fajr at the top. Full colour means prayed, pale means prayed as qada, dark means didn’t
-          pray, and grey means not recorded.
+          Each circle starts with Fajr at the top. Full colour means prayed, pale means prayed as qada, dark means didn’t pray,
+          and grey means not recorded.
         </T>
       ) : only ? (
         <Legend

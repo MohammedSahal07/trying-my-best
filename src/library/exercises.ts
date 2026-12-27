@@ -54,10 +54,12 @@ export const usesSets = (group: ExerciseGroup) => group === 'strength' || group 
 let list: Exercise[] | null = null;
 let loading: Promise<Exercise[]> | null = null;
 export function loadExercises(): Promise<Exercise[]> {
-  loading ??= import('./exercise-list.json').then((m) => (list = m.default as Exercise[])).catch((e: unknown) => {
-    loading = null;
-    throw e;
-  });
+  loading ??= import('./exercise-list.json')
+    .then((m) => (list = m.default as Exercise[]))
+    .catch((e: unknown) => {
+      loading = null;
+      throw e;
+    });
   return loading;
 }
 

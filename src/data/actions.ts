@@ -45,19 +45,21 @@ function commitWithHistory(
   changes: Change[],
   type: QadaLogType,
   date: DateStr,
-  detail?: string
+  detail?: string,
+  logId: (prayer: PrayerId) => string = () => newId('qadaLog')
 ): QadaResult {
   const before = currentQada();
   const undoMain = commit(changes);
   const after = currentQada();
-  const delta = Object.fromEntries(
-    PRAYER_IDS.map((p) => [p, after[p].outstanding - before[p].outstanding])
-  ) as Record<PrayerId, number>;
+  const delta = Object.fromEntries(PRAYER_IDS.map((p) => [p, after[p].outstanding - before[p].outstanding])) as Record<
+    PrayerId,
+    number
+  >;
   const at = Date.now();
   const undoLog = commit(
     PRAYER_IDS.filter((p) => delta[p] !== 0).map((prayer) => ({
       kind: 'qadaLog' as const,
-      id: newId('qadaLog'),
+      id: logId(prayer),
       data: { type, prayer, delta: delta[prayer], date, detail, at },
     }))
   );
@@ -71,6 +73,17 @@ function commitWithHistory(
   };
 }
 
+/**
+ * History lines about a daily record are numbered per day and prayer. When two devices record the same
+ * answer while offline, both make the same line, so the history shows it once, like the total.
+ */
+const dailyLogId = (date: DateStr) => (prayer: PrayerId) => {
+  const logs = getTable('qadaLog');
+  let n = 0;
+  while (logs[`daily:${date}:${prayer}:${n}`]) n++;
+  return `daily:${date}:${prayer}:${n}`;
+};
+
 export function saveSalah(date: DateStr, prayer: PrayerId, status: SalahStatus): QadaResult {
   const id = salahId(date, prayer);
   const previous = getTable('salah')[id];
@@ -79,7 +92,8 @@ export function saveSalah(date: DateStr, prayer: PrayerId, status: SalahStatus):
     [{ kind: 'salah', id, data }],
     status === 'missed' ? 'missed' : 'correction',
     date,
-    status === 'missed' ? undefined : `${statusLabel(previous?.status)} changed to ${statusLabel(status)}`
+    status === 'missed' ? undefined : `${statusLabel(previous?.status)} changed to ${statusLabel(status)}`,
+    dailyLogId(date)
   );
 }
 
@@ -88,7 +102,8 @@ export function clearSalah(date: DateStr, prayer: PrayerId): QadaResult {
     [{ kind: 'salah', id: salahId(date, prayer), data: null }],
     'correction',
     date,
-    'Daily record deleted'
+    'Daily record deleted',
+    dailyLogId(date)
   );
 }
 
@@ -101,14 +116,12 @@ export function removeMistakenMiss(date: DateStr, prayer: PrayerId): QadaResult 
     [{ kind: 'salah', id, data: { ...rec, missedAt: undefined } }],
     'correction',
     date,
-    '“Didn’t pray” was a mistake'
+    '“Didn’t pray” was a mistake',
+    dailyLogId(date)
   );
 }
 
-export function savePast(
-  entry: { prayers: PrayerId[]; start: DateStr; end: DateStr },
-  existingId?: string
-): QadaResult {
+export function savePast(entry: { prayers: PrayerId[]; start: DateStr; end: DateStr }, existingId?: string): QadaResult {
   const old = existingId ? getTable('qadaPast')[existingId] : undefined;
   return commitWithHistory(
     [
@@ -126,18 +139,10 @@ export function savePast(
 
 export function deletePast(id: string): QadaResult {
   const old = getTable('qadaPast')[id];
-  return commitWithHistory(
-    [{ kind: 'qadaPast', id, data: null }],
-    'correction',
-    old?.start ?? '',
-    'Past entry deleted'
-  );
+  return commitWithHistory([{ kind: 'qadaPast', id, data: null }], 'correction', old?.start ?? '', 'Past entry deleted');
 }
 
-export function saveMakeup(
-  entry: { prayer: PrayerId; count: number; date: DateStr },
-  existingId?: string
-): QadaResult {
+export function saveMakeup(entry: { prayer: PrayerId; count: number; date: DateStr }, existingId?: string): QadaResult {
   const old = existingId ? getTable('qadaMakeup')[existingId] : undefined;
   return commitWithHistory(
     [
@@ -155,12 +160,7 @@ export function saveMakeup(
 
 export function deleteMakeup(id: string): QadaResult {
   const old = getTable('qadaMakeup')[id];
-  return commitWithHistory(
-    [{ kind: 'qadaMakeup', id, data: null }],
-    'makeup-change',
-    old?.date ?? '',
-    'Make-up entry deleted'
-  );
+  return commitWithHistory([{ kind: 'qadaMakeup', id, data: null }], 'makeup-change', old?.date ?? '', 'Make-up entry deleted');
 }
 
 /* ---------- Qur'an ---------- */
@@ -267,8 +267,7 @@ export function saveFoodLog(entry: Omit<FoodLogRec, 'addedAt'>, existingId?: str
   ]);
 }
 
-export const removeRecord = (kind: Change['kind'], id: string) =>
-  commit([{ kind, id, data: null } as Change]);
+export const removeRecord = (kind: Change['kind'], id: string) => commit([{ kind, id, data: null } as Change]);
 
 /* ---------- Profile ---------- */
 

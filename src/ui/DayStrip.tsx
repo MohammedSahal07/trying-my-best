@@ -34,7 +34,15 @@ export function DayStrip({
   return (
     <View style={{ gap: 10 }}>
       <View style={styles.head}>
-        <IconButton icon="caret-left" label="Earlier week" onPress={() => move(-7)} bg={color.wash} size={40} iconSize={18} weight="bold" />
+        <IconButton
+          icon="caret-left"
+          label="Earlier week"
+          onPress={() => move(-7)}
+          bg={color.wash}
+          size={40}
+          iconSize={18}
+          weight="bold"
+        />
         <Tap onPress={() => setOpen(true)} style={styles.date} aria-label={`${relativeDay(date)}. Choose another date`}>
           <T v="h3">{relativeDay(date)}</T>
           <Icon name="caret-down" size={14} weight="bold" />

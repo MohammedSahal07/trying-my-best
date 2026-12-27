@@ -123,5 +123,11 @@ const styles = StyleSheet.create({
     maxWidth: 480,
     width: '100%',
   },
-  action: { backgroundColor: '#FFFFFF', borderRadius: radius.pill, paddingHorizontal: 14, minHeight: 34, justifyContent: 'center' },
+  action: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: radius.pill,
+    paddingHorizontal: 14,
+    minHeight: 34,
+    justifyContent: 'center',
+  },
 });

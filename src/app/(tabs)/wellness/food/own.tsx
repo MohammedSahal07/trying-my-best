@@ -24,7 +24,8 @@ export default function OwnFood() {
   const [serving, setServing] = useState(existing?.servingLabel ?? '');
   const [grams, setGrams] = useState(text(existing?.servingGrams));
   const [values, setValues] = useState(
-    () => Object.fromEntries(NUTRIENTS.map(({ key }) => [key, text(existing?.perServing[key])])) as Record<keyof Nutrients, string>
+    () =>
+      Object.fromEntries(NUTRIENTS.map(({ key }) => [key, text(existing?.perServing[key])])) as Record<keyof Nutrients, string>
   );
   const g = readNumber(grams);
   const read = (k: keyof Nutrients) => readNumber(values[k]);
@@ -35,7 +36,13 @@ export default function OwnFood() {
     const perServing = { ...EMPTY_NUTRIENTS };
     for (const { key } of NUTRIENTS) perServing[key] = read(key);
     const id = saveCustomFood(
-      { name: name.trim(), drink, servingLabel: serving.trim() || (g ? `${g} g` : '1 serving'), servingGrams: g || null, perServing },
+      {
+        name: name.trim(),
+        drink,
+        servingLabel: serving.trim() || (g ? `${g} g` : '1 serving'),
+        servingGrams: g || null,
+        perServing,
+      },
       params.id
     );
     toast(existing ? 'Food changed. Past entries keep the old numbers.' : `${name.trim()} added to your foods.`);
@@ -47,8 +54,22 @@ export default function OwnFood() {
     <Screen
       title={existing ? 'Edit your food' : 'Add your own food'}
       back="/wellness/food/library"
-      footer={<Button label={existing ? 'Save changes' : 'Save food'} disabled={!name.trim() || tooHeavy} onPress={save} testID="save-own-food" />}>
-      <TextField label="Name" value={name} onChangeText={setName} maxLength={80} placeholder="For example: Mum’s lentil soup" testID="own-name" />
+      footer={
+        <Button
+          label={existing ? 'Save changes' : 'Save food'}
+          disabled={!name.trim() || tooHeavy}
+          onPress={save}
+          testID="save-own-food"
+        />
+      }>
+      <TextField
+        label="Name"
+        value={name}
+        onChangeText={setName}
+        maxLength={80}
+        placeholder="For example: Mum’s lentil soup"
+        testID="own-name"
+      />
       <Segmented
         label="Food or drink"
         options={[
@@ -58,14 +79,41 @@ export default function OwnFood() {
         value={drink ? 'drink' : 'food'}
         onChange={(v) => setDrink(v === 'drink')}
       />
-      <TextField label="Serving size" value={serving} onChangeText={setServing} maxLength={40} placeholder="For example: 1 bowl" hint="How you usually measure it." testID="own-serving" />
-      <NumberField label="Weight of one serving (optional)" value={grams} onChange={setGrams} decimal unit={drink ? 'g or ml' : 'g'} placeholder="–" testID="own-grams" />
+      <TextField
+        label="Serving size"
+        value={serving}
+        onChangeText={setServing}
+        maxLength={40}
+        placeholder="For example: 1 bowl"
+        hint="How you usually measure it."
+        testID="own-serving"
+      />
+      <NumberField
+        label="Weight of one serving (optional)"
+        value={grams}
+        onChange={setGrams}
+        decimal
+        unit={drink ? 'g or ml' : 'g'}
+        placeholder="–"
+        testID="own-grams"
+      />
       <Section title="Nutrition in one serving">
-        <Note>Fill in what you know, for example from the label. Leave a box empty if you do not know it, and the app will say “No data”.</Note>
+        <Note>
+          Fill in what you know, for example from the label. Leave a box empty if you do not know it, and the app will say “No
+          data”.
+        </Note>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', margin: -6 }}>
           {NUTRIENTS.map(({ key, label, unit }) => (
             <View key={key} style={{ width: '50%', padding: 6 }}>
-              <NumberField label={label} unit={unit} decimal placeholder="–" value={values[key]} onChange={(t) => setValues({ ...values, [key]: t })} testID={`own-${key}`} />
+              <NumberField
+                label={label}
+                unit={unit}
+                decimal
+                placeholder="–"
+                value={values[key]}
+                onChange={(t) => setValues({ ...values, [key]: t })}
+                testID={`own-${key}`}
+              />
             </View>
           ))}
         </View>

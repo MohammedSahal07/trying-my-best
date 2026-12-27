@@ -34,7 +34,11 @@ export default function TallyItemScreen() {
   if (!item) {
     return (
       <Screen title="Not found" back="/deen">
-        <Empty icon="question" hue={hue.qada} title="This item is no longer here" body="It may have been deleted on this or another device.">
+        <Empty
+          icon="question"
+          hue={hue.qada}
+          title="This item is no longer here"
+          body="It may have been deleted on this or another device.">
           <Button label="Back to My Deen" onPress={() => router.replace('/deen')} />
         </Empty>
       </Screen>
@@ -87,19 +91,40 @@ export default function TallyItemScreen() {
       <View style={{ alignItems: 'center', gap: 16 }}>
         <CounterButton count={count} size={236} h={w.hue} onPress={() => addToTally(item.type, id, date, 1)} />
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Button kind="secondary" size="s" icon="minus" label="Take one off" disabled={!count} onPress={() => addToTally(item.type, id, date, -1)} />
-          <Button kind="secondary" size="s" icon="pencil-simple" label="Type a number" onPress={() => setSetting({ id, name: item.name, count: count ?? 0, date })} />
+          <Button
+            kind="secondary"
+            size="s"
+            icon="minus"
+            label="Take one off"
+            disabled={!count}
+            onPress={() => addToTally(item.type, id, date, -1)}
+          />
+          <Button
+            kind="secondary"
+            size="s"
+            icon="pencil-simple"
+            label="Type a number"
+            onPress={() => setSetting({ id, name: item.name, count: count ?? 0, date })}
+          />
         </View>
       </View>
       <DateField label="Counting for" value={date} onChange={setDate} max={now} />
       <Section title="History">
         {counts.length ? (
           <>
-            <T>{formatNumber(allTime)} in total, over {plural(counts.length, 'recorded day')}.</T>
+            <T>
+              {formatNumber(allTime)} in total, over {plural(counts.length, 'recorded day')}.
+            </T>
             <RangePicker range={range} onChange={setRange} withDay />
             <T v="figure">{within.length ? formatNumber(total) : 'Not recorded'}</T>
             {within.length && range.mode !== 'day' ? (
-              <BarChart name={`${item.name} counts`} buckets={buckets} values={perBucket(within, (c) => c.count, buckets)} hue={w.hue} unit="times" />
+              <BarChart
+                name={`${item.name} counts`}
+                buckets={buckets}
+                values={perBucket(within, (c) => c.count, buckets)}
+                hue={w.hue}
+                unit="times"
+              />
             ) : null}
             <List>
               {within.slice(0, 60).map((c) => (
@@ -109,11 +134,17 @@ export default function TallyItemScreen() {
                   note={relativeDay(c.date)}
                   right={
                     <View style={{ flexDirection: 'row' }}>
-                      <IconButton icon="pencil-simple" label={`Edit count for ${relativeDay(c.date)}`} onPress={() => setSetting({ id, name: item.name, count: c.count, date: c.date })} />
+                      <IconButton
+                        icon="pencil-simple"
+                        label={`Edit count for ${relativeDay(c.date)}`}
+                        onPress={() => setSetting({ id, name: item.name, count: c.count, date: c.date })}
+                      />
                       <IconButton
                         icon="trash"
                         label={`Delete count for ${relativeDay(c.date)}`}
-                        onPress={() => toast('Count deleted.', { label: 'Undo', run: setTallyCount(item.type, id, c.date, null) })}
+                        onPress={() =>
+                          toast('Count deleted.', { label: 'Undo', run: setTallyCount(item.type, id, c.date, null) })
+                        }
                       />
                     </View>
                   }
@@ -125,8 +156,19 @@ export default function TallyItemScreen() {
           <T>Your counts will be listed here, day by day.</T>
         )}
       </Section>
-      <ItemSheet open={editing} type={item.type} onClose={() => setEditing(false)} existing={{ id, name: item.name, text: item.text }} />
-      <CountSheet key={setting ? `${setting.date}${setting.count}` : 'none'} target={setting} type={item.type} date={setting?.date ?? date} onClose={() => setSetting(null)} />
+      <ItemSheet
+        open={editing}
+        type={item.type}
+        onClose={() => setEditing(false)}
+        existing={{ id, name: item.name, text: item.text }}
+      />
+      <CountSheet
+        key={setting ? `${setting.date}${setting.count}` : 'none'}
+        target={setting}
+        type={item.type}
+        date={setting?.date ?? date}
+        onClose={() => setSetting(null)}
+      />
     </Screen>
   );
 }

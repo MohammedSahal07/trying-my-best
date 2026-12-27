@@ -27,11 +27,24 @@ export function sampleRecords(todayStr, days = 80) {
         const status = r < 0.42 ? 'jamaah' : r < 0.86 ? 'alone' : r < 0.93 ? 'qada' : r < 0.97 ? 'missed' : null;
         if (!status) continue;
         const since = ++at;
-        add('salah', `salah:${date}:${p}`, { date, prayer: p, status, since, ...(status === 'missed' ? { missedAt: since } : {}) });
+        add('salah', `salah:${date}:${p}`, {
+          date,
+          prayer: p,
+          status,
+          since,
+          ...(status === 'missed' ? { missedAt: since } : {}),
+        });
       }
     if (rnd() < 0.7) add('quran', `quran:r${i}`, { type: 'read', date, minutes: 5 + Math.round(rnd() * 40), addedAt: ++at });
     if (rnd() < 0.4) add('quran', `quran:l${i}`, { type: 'listen', date, minutes: 10 + Math.round(rnd() * 50), addedAt: ++at });
-    for (const [type, id] of items) if (rnd() < 0.6) add('tallyCount', `count:${id}:${date}`, { type, itemId: id, date, count: type === 'dhikr' ? 33 * (1 + Math.floor(rnd() * 3)) : 1 + Math.floor(rnd() * 3) });
+    for (const [type, id] of items)
+      if (rnd() < 0.6)
+        add('tallyCount', `count:${id}:${date}`, {
+          type,
+          itemId: id,
+          date,
+          count: type === 'dhikr' ? 33 * (1 + Math.floor(rnd() * 3)) : 1 + Math.floor(rnd() * 3),
+        });
     if (rnd() < 0.85) add('commitment', `commitment:movies:${date}`, { key: 'movies', date, kept: rnd() < 0.85 });
     if (rnd() < 0.8) add('commitment', `commitment:songs:${date}`, { key: 'songs', date, kept: rnd() < 0.8 });
     if (rnd() < 0.5) {
@@ -40,10 +53,35 @@ export function sampleRecords(todayStr, days = 80) {
         date,
         addedAt: ++at,
         items: run
-          ? [{ exerciseId: 'act:running', name: 'Running', group: 'running', art: 'running-shoe', minutes: 25 + Math.round(rnd() * 20), distanceKm: 3 + Math.round(rnd() * 40) / 10, kcalEstimate: 300 }]
+          ? [
+              {
+                exerciseId: 'act:running',
+                name: 'Running',
+                group: 'running',
+                art: 'running-shoe',
+                minutes: 25 + Math.round(rnd() * 20),
+                distanceKm: 3 + Math.round(rnd() * 40) / 10,
+                kcalEstimate: 300,
+              },
+            ]
           : [
-              { exerciseId: 'act:walking', name: 'Walking', group: 'walking', art: 'running-shoe', minutes: 30, distanceKm: 2.6, kcalEstimate: 130 },
-              { exerciseId: 'ex:decline-push-up', name: 'Decline push-up', group: 'bodyweight', art: 'mat', minutes: 10, sets: [{ reps: 12 }, { reps: 10 }, { reps: 8 }] },
+              {
+                exerciseId: 'act:walking',
+                name: 'Walking',
+                group: 'walking',
+                art: 'running-shoe',
+                minutes: 30,
+                distanceKm: 2.6,
+                kcalEstimate: 130,
+              },
+              {
+                exerciseId: 'ex:decline-push-up',
+                name: 'Decline push-up',
+                group: 'bodyweight',
+                art: 'mat',
+                minutes: 10,
+                sets: [{ reps: 12 }, { reps: 10 }, { reps: 8 }],
+              },
             ],
       });
     }
@@ -54,7 +92,19 @@ export function sampleRecords(todayStr, days = 80) {
         ['drink', 'Karak tea', 'hot-beverage', 45, null, 6, 1, 'dish:karak-tea'],
       ])
         if (rnd() < 0.85)
-          add('foodLog', `foodLog:${i}:${meal}`, { date, meal, foodId, name, art, quantity: 1, unitLabel: 'serving', grams: 200, estimate: meal === 'lunch', addedAt: ++at, totals: { kcal, protein, carbs, fat, fibre: null, sugar: null, salt: null } });
+          add('foodLog', `foodLog:${i}:${meal}`, {
+            date,
+            meal,
+            foodId,
+            name,
+            art,
+            quantity: 1,
+            unitLabel: 'serving',
+            grams: 200,
+            estimate: meal === 'lunch',
+            addedAt: ++at,
+            totals: { kcal, protein, carbs, fat, fibre: null, sugar: null, salt: null },
+          });
   }
   add('profile', 'profile', { weightKg: 70, weekStart: 1 });
   return out;
@@ -66,7 +116,8 @@ export async function seedPage(page, recs, space = 'local') {
     ({ recs, space }) =>
       new Promise((resolve, reject) => {
         const req = indexedDB.open('trying-my-best', 1);
-        req.onupgradeneeded = () => req.result.createObjectStore('records', { keyPath: ['space', 'id'] }).createIndex('space', 'space');
+        req.onupgradeneeded = () =>
+          req.result.createObjectStore('records', { keyPath: ['space', 'id'] }).createIndex('space', 'space');
         req.onerror = () => reject(req.error);
         req.onsuccess = () => {
           const tx = req.result.transaction('records', 'readwrite');

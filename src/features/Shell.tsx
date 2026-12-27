@@ -139,7 +139,10 @@ export function SideBar({ onSection }: { onSection: (s: Section) => void }) {
         );
       })}
       <View style={{ flex: 1 }} />
-      <Tap onPress={() => router.navigate('/account')} style={[styles.sideLink, { minHeight: 54 }]} aria-label={`Account and settings. ${save.text}`}>
+      <Tap
+        onPress={() => router.navigate('/account')}
+        style={[styles.sideLink, { minHeight: 54 }]}
+        aria-label={`Account and settings. ${save.text}`}>
         <Icon name="user-circle" size={26} color={color.ink} weight="duotone" />
         <View>
           <T v="label">Account and settings</T>
@@ -151,12 +154,58 @@ export function SideBar({ onSection }: { onSection: (s: Section) => void }) {
 }
 
 const styles = StyleSheet.create({
-  bottom: { backgroundColor: '#FFFFFF', paddingHorizontal: 14, paddingTop: 10, borderTopWidth: 1, borderTopColor: color.line, alignItems: 'center' },
-  switch: { flexDirection: 'row', width: '100%', maxWidth: 460, backgroundColor: color.wash, borderRadius: radius.pill, padding: 4 },
+  bottom: {
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 14,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: color.line,
+    alignItems: 'center',
+  },
+  switch: {
+    flexDirection: 'row',
+    width: '100%',
+    maxWidth: 460,
+    backgroundColor: color.wash,
+    borderRadius: radius.pill,
+    padding: 4,
+  },
   marker: { position: 'absolute', top: 4, bottom: 4, left: 4, backgroundColor: color.black, borderRadius: radius.pill },
-  switchItem: { flex: 1, minHeight: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, borderRadius: radius.pill },
-  side: { width: 268, height: '100%', backgroundColor: '#FFFFFF', borderRightWidth: 1, borderRightColor: color.line, paddingHorizontal: 16, paddingTop: 30, paddingBottom: 18, gap: 18 },
+  switchItem: {
+    flex: 1,
+    minHeight: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 9,
+    borderRadius: radius.pill,
+  },
+  side: {
+    width: 268,
+    height: '100%',
+    backgroundColor: '#FFFFFF',
+    borderRightWidth: 1,
+    borderRightColor: color.line,
+    paddingHorizontal: 16,
+    paddingTop: 30,
+    paddingBottom: 18,
+    gap: 18,
+  },
   brand: { paddingHorizontal: 14, marginBottom: 6 },
-  sideMain: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 50, paddingHorizontal: 14, borderRadius: radius.pill },
-  sideLink: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 42, paddingHorizontal: 16, borderRadius: radius.pill },
+  sideMain: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 50,
+    paddingHorizontal: 14,
+    borderRadius: radius.pill,
+  },
+  sideLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 42,
+    paddingHorizontal: 16,
+    borderRadius: radius.pill,
+  },
 });

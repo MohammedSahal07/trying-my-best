@@ -15,13 +15,42 @@ const source = JSON.parse(readFileSync('data/sources/free-exercise-db.json', 'ut
 
 /** Covered by our own activities, named after a brand, or not a stand-alone exercise. */
 const SKIP = new Set([
-  'Aqua Jogging', 'Assault Runner', 'Bicycling', 'Bicycling, Stationary', 'Burpees', 'Butt Kicks',
-  'Elliptical Trainer', 'Fan Bike', 'High Knees', 'Hiking', 'Hill Sprints', 'Jogging, Treadmill',
-  'Jumping Jacks', 'Kickboard Swimming', 'Prowler Sprint', 'Recumbent Bike', 'Rope Jumping',
-  'Rowing, On Water', 'Rowing, Stationary', 'Rucking', 'Running, Outdoor', 'Running, Treadmill',
-  'Shadow Boxing', 'Shuttle Runs', 'Skating', 'Sprints', 'Stairmaster', 'Step Mill',
-  'Swimming, Backstroke', 'Swimming, Breaststroke', 'Swimming, Butterfly', 'Swimming, Freestyle',
-  'Trail Running/Walking', 'Walking, Outdoor', 'Walking, Treadmill', 'Prone Manual Hamstring',
+  'Aqua Jogging',
+  'Assault Runner',
+  'Bicycling',
+  'Bicycling, Stationary',
+  'Burpees',
+  'Butt Kicks',
+  'Elliptical Trainer',
+  'Fan Bike',
+  'High Knees',
+  'Hiking',
+  'Hill Sprints',
+  'Jogging, Treadmill',
+  'Jumping Jacks',
+  'Kickboard Swimming',
+  'Prowler Sprint',
+  'Recumbent Bike',
+  'Rope Jumping',
+  'Rowing, On Water',
+  'Rowing, Stationary',
+  'Rucking',
+  'Running, Outdoor',
+  'Running, Treadmill',
+  'Shadow Boxing',
+  'Shuttle Runs',
+  'Skating',
+  'Sprints',
+  'Stairmaster',
+  'Step Mill',
+  'Swimming, Backstroke',
+  'Swimming, Breaststroke',
+  'Swimming, Butterfly',
+  'Swimming, Freestyle',
+  'Trail Running/Walking',
+  'Walking, Outdoor',
+  'Walking, Treadmill',
+  'Prone Manual Hamstring',
 ]);
 
 /** Clearer names. */
@@ -55,11 +84,38 @@ const RENAME = {
   'V-Bar Pullup': 'V-Bar pull-up',
 };
 
-const KEEP_CASE = new Set([
-  'T-Bar', 'V-Bar', 'EZ', 'E-Z', 'IT', 'Arnold', 'Zottman', 'Romanian', 'Olympic', 'Turkish', 'Svend',
-  'Tate', 'Smith', 'Cuban', 'Bulgarian', 'JM', 'Pallof', 'Russian', 'Janda', 'Frankenstein', 'Otis',
-  'Spinal', 'Z', 'Y', 'W', 'Gironda', 'Cossack', 'Superman',
-].filter((w) => w !== 'Spinal'));
+const KEEP_CASE = new Set(
+  [
+    'T-Bar',
+    'V-Bar',
+    'EZ',
+    'E-Z',
+    'IT',
+    'Arnold',
+    'Zottman',
+    'Romanian',
+    'Olympic',
+    'Turkish',
+    'Svend',
+    'Tate',
+    'Smith',
+    'Cuban',
+    'Bulgarian',
+    'JM',
+    'Pallof',
+    'Russian',
+    'Janda',
+    'Frankenstein',
+    'Otis',
+    'Spinal',
+    'Z',
+    'Y',
+    'W',
+    'Gironda',
+    'Cossack',
+    'Superman',
+  ].filter((w) => w !== 'Spinal')
+);
 
 const SOFT_TISSUE = /-SMR$/;
 
@@ -156,8 +212,7 @@ const BODY_OTHER =
   /pull-?up|chin|dips?\b|muscle up|inverted row|hang\b|rope climb|london|jump|hop|skip|sprint|suspended|bodyweight|bench leg|knee\/hip|donkey|platform hamstring|push-?up|push off|leap|push-off/i;
 
 function groupFor(ex) {
-  if (MOBILITY.test(ex.name) && (ex.category === 'stretching' || /balance board|smr/i.test(ex.name)))
-    return 'mobility';
+  if (MOBILITY.test(ex.name) && (ex.category === 'stretching' || /balance board|smr/i.test(ex.name))) return 'mobility';
   if (ex.category === 'stretching') return 'stretching';
   if (ex.equipment === 'body only') return 'bodyweight';
   if (ex.equipment === 'other' && BODY_OTHER.test(ex.name)) return 'bodyweight';
@@ -190,9 +245,7 @@ for (const [name, group, art, met, words, distance] of ACTIVITIES) {
   const row = { id, name, group, art };
   if (met) {
     const [light, moderate, vigorous] = met;
-    row.met = Object.fromEntries(
-      Object.entries({ light, moderate, vigorous }).filter(([, v]) => v != null)
-    );
+    row.met = Object.fromEntries(Object.entries({ light, moderate, vigorous }).filter(([, v]) => v != null));
   }
   if (words) row.words = words;
   if (distance) row.distance = true;

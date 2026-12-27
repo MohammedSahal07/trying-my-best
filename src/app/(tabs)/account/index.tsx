@@ -26,10 +26,19 @@ export default function Account() {
     <Screen title="Account and settings" back="/deen">
       {persistent ? null : (
         <Note tone="bad" icon="warning-circle">
-          This browser does not let the app save anything, so your records will be gone when you close it. This happens in private windows. Open the app in a normal window.
+          This browser does not let the app save anything, so your records will be gone when you close it. This happens in private
+          windows. Open the app in a normal window.
         </Note>
       )}
-      {recovering ? <NewPassword /> : !configured ? <DeviceOnly /> : signedIn ? <SignedIn /> : signedIn === false ? <SignIn /> : null}
+      {recovering ? (
+        <NewPassword />
+      ) : !configured ? (
+        <DeviceOnly />
+      ) : signedIn ? (
+        <SignedIn />
+      ) : signedIn === false ? (
+        <SignIn />
+      ) : null}
       <Settings />
       <Backup />
       <InstallHelp />
@@ -42,15 +51,17 @@ function DeviceOnly() {
   return (
     <Section title="Your account">
       <Note icon="device-mobile">
-        Your records are saved on this device only. Online accounts, which keep your phone and computer the same, are not switched on in this copy of the app yet. The README file explains how to switch
-        them on for free.
+        Your records are saved on this device only. Online accounts, which keep your phone and computer the same, are not switched
+        on in this copy of the app yet. The README file explains how to switch them on for free.
       </Note>
     </Section>
   );
 }
 
 const when = (t: number | null) =>
-  t == null ? 'Not synced yet' : `Last synced ${new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`;
+  t == null
+    ? 'Not synced yet'
+    : `Last synced ${new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`;
 
 function SignedIn() {
   const { email, phase, message, lastSyncedAt } = useSync();
@@ -59,7 +70,12 @@ function SignedIn() {
   const look: Record<typeof phase, [IconName, string]> = {
     idle: pending ? ['arrows-clockwise', 'Sending your latest changes'] : ['cloud-check', 'Everything is synced'],
     syncing: ['arrows-clockwise', 'Syncing'],
-    offline: ['cloud-slash', pending ? `Offline. ${plural(pending, 'change')} will sync when you are back online.` : 'Offline. You can keep using the app.'],
+    offline: [
+      'cloud-slash',
+      pending
+        ? `Offline. ${plural(pending, 'change')} will sync when you are back online.`
+        : 'Offline. You can keep using the app.',
+    ],
     error: ['warning-circle', 'Syncing did not work'],
   };
   const [icon, text] = look[phase];
@@ -102,8 +118,24 @@ function SignedIn() {
         <T v="small">{phase === 'error' ? message : when(lastSyncedAt)}</T>
       </Note>
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Button kind="secondary" icon="arrows-clockwise" label="Sync now" busy={phase === 'syncing'} onPress={() => void syncNow()} style={{ flex: 1 }} testID="sync-now" />
-        <Button kind="secondary" icon="sign-out" label="Sign out" busy={busy} onPress={() => void leave()} style={{ flex: 1 }} testID="sign-out" />
+        <Button
+          kind="secondary"
+          icon="arrows-clockwise"
+          label="Sync now"
+          busy={phase === 'syncing'}
+          onPress={() => void syncNow()}
+          style={{ flex: 1 }}
+          testID="sync-now"
+        />
+        <Button
+          kind="secondary"
+          icon="sign-out"
+          label="Sign out"
+          busy={busy}
+          onPress={() => void leave()}
+          style={{ flex: 1 }}
+          testID="sign-out"
+        />
       </View>
     </Section>
   );
@@ -172,8 +204,18 @@ function Backup() {
   return (
     <Section title="Your records" gap={4}>
       <List>
-        <Row left={<Icon name="download-simple" size={24} />} title="Save a backup" note="Makes a file with all your records" onPress={() => void save()} />
-        <Row left={<Icon name="upload-simple" size={24} />} title="Restore a backup" note="Reads a file you saved before" onPress={() => void load()} />
+        <Row
+          left={<Icon name="download-simple" size={24} />}
+          title="Save a backup"
+          note="Makes a file with all your records"
+          onPress={() => void save()}
+        />
+        <Row
+          left={<Icon name="upload-simple" size={24} />}
+          title="Restore a backup"
+          note="Reads a file you saved before"
+          onPress={() => void load()}
+        />
         <Row
           left={<Icon name="trash" size={24} />}
           title="Delete all my records"
@@ -201,7 +243,11 @@ function More() {
   return (
     <Section title="More" gap={4}>
       <List>
-        <Row left={<Icon name="info" size={24} />} title="About, sources and licences" onPress={() => router.push('/account/about')} />
+        <Row
+          left={<Icon name="info" size={24} />}
+          title="About, sources and licences"
+          onPress={() => router.push('/account/about')}
+        />
         {signedIn ? (
           <Row
             left={<Icon name="x-circle" size={24} />}

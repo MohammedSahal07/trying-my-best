@@ -9,6 +9,7 @@ import { Button } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
 import { ChipRow } from '@/ui/ChipRow';
 import { formatNumber, plural } from '@/ui/format';
+import { useLayout } from '@/ui/layout';
 import { ListScreen } from '@/ui/ListScreen';
 import { Loading } from '@/ui/Loading';
 import { Empty, Row } from '@/ui/Screen';
@@ -20,11 +21,13 @@ import { hue } from '@/ui/theme';
 /** Calories for a normal portion when there is one, otherwise for 100 g. */
 function facts(f: Food): { amount: string; kcal: string } {
   const u = f.units[0];
-  const [n, amount] = u.key === GRAMS ? [f.per100!, '100 g'] : [u.one, u.grams ? `${u.label}, ${formatNumber(u.grams, 0)} g` : u.label];
+  const [n, amount] =
+    u.key === GRAMS ? [f.per100!, '100 g'] : [u.one, u.grams ? `${u.label}, ${formatNumber(u.grams, 0)} g` : u.label];
   return { amount, kcal: n.kcal == null ? 'No data' : `${formatNumber(n.kcal, 0)} kcal` };
 }
 
 export default function FoodLibrary() {
+  const { compact } = useLayout();
   const { date, meal } = useLocalSearchParams<{ date?: string; meal?: string }>();
   const router = useRouter();
   const { all, failed, retry } = useFoods();
@@ -37,14 +40,22 @@ export default function FoodLibrary() {
 
   const recent = useMemo(() => {
     const byId = new Map(all?.map((f) => [f.id, f]));
-    return [...new Set(log.map((l) => l.foodId))].map((id) => byId.get(id)).filter((f): f is Food => f != null).slice(0, 40);
+    return [...new Set(log.map((l) => l.foodId))]
+      .map((id) => byId.get(id))
+      .filter((f): f is Food => f != null)
+      .slice(0, 40);
   }, [log, all]);
   const placeNames = useMemo(() => [...new Set(all?.flatMap((f) => f.places ?? []))].sort(), [all]);
   const shown = useMemo(() => {
     if (!all) return [];
     let list = category === 'recent' ? recent : category === 'all' ? all : all.filter((f) => f.category === category);
     if (place) list = list.filter((f) => f.places?.includes(place));
-    if (!query && category === 'all' && !place) return usualFirst(all, recent.map((f) => f.id), POPULAR_FOODS);
+    if (!query && category === 'all' && !place)
+      return usualFirst(
+        all,
+        recent.map((f) => f.id),
+        POPULAR_FOODS
+      );
     return searchFoods(list, query);
   }, [all, category, place, query, recent]);
   const addOwn = () => router.push({ pathname: '/wellness/food/own', params: { name: text, date, meal } });
@@ -53,7 +64,16 @@ export default function FoodLibrary() {
     <ListScreen
       title="Food and drink"
       back="/wellness/food"
-      right={<Button size="s" kind="secondary" icon="plus" label="Add your own" onPress={addOwn} testID="add-own-food" />}
+      right={
+        <Button
+          size="s"
+          kind="secondary"
+          icon="plus"
+          label={compact ? 'Add own' : 'Add your own'}
+          onPress={addOwn}
+          testID="add-own-food"
+        />
+      }
       header={
         <View style={{ gap: 12 }}>
           <SearchField value={text} onChange={setText} placeholder="Search food and drinks" testID="food-search" />
@@ -64,7 +84,9 @@ export default function FoodLibrary() {
             options={[
               { value: 'all', label: 'All' },
               ...(recent.length ? [{ value: 'recent', label: 'Recent' }] : []),
-              ...(all?.some((f) => f.custom && f.category !== 'Drinks') ? [{ value: 'My own foods', label: 'My own foods' }] : []),
+              ...(all?.some((f) => f.custom && f.category !== 'Drinks')
+                ? [{ value: 'My own foods', label: 'My own foods' }]
+                : []),
               ...FOOD_CATEGORIES.map((c) => ({ value: c, label: c })),
             ]}
           />

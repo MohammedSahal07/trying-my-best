@@ -91,12 +91,15 @@ function Ask({ type }: { type: Type }) {
           A day has 1,440 minutes. You already have {formatMinutes(onDay)} on this day.
         </T>
       ) : onDay ? (
-        <T v="small">
-          {formatMinutes(onDay)} already saved for this day. This will be added to it.
-        </T>
+        <T v="small">{formatMinutes(onDay)} already saved for this day. This will be added to it.</T>
       ) : null}
       <DateField label="Date" value={date} onChange={setDate} max={now} />
-      <Button label={`Save ${type === 'read' ? 'reading' : 'listening'} time`} disabled={n < 1 || over} onPress={save} testID="save-quran" />
+      <Button
+        label={`Save ${type === 'read' ? 'reading' : 'listening'} time`}
+        disabled={n < 1 || over}
+        onPress={save}
+        testID="save-quran"
+      />
     </View>
   );
 }
@@ -126,11 +129,19 @@ function Time({ type }: { type: Type }) {
       <View style={{ gap: 2 }}>
         <T v="figure">{items.length ? formatMinutes(total) : 'Not recorded'}</T>
         <T v="small">
-          {items.length ? `Recorded on ${plural(new Set(items.map((i) => i.date)).size, 'day')}` : `No ${word} time saved for these dates.`}
+          {items.length
+            ? `Recorded on ${plural(new Set(items.map((i) => i.date)).size, 'day')}`
+            : `No ${word} time saved for these dates.`}
         </T>
       </View>
       {items.length && range.mode !== 'day' ? (
-        <BarChart name={`${word} minutes`} buckets={buckets} values={perBucket(items, (e) => e.minutes, buckets)} hue={h} unit="min" />
+        <BarChart
+          name={`${word} minutes`}
+          buckets={buckets}
+          values={perBucket(items, (e) => e.minutes, buckets)}
+          hue={h}
+          unit="min"
+        />
       ) : null}
       <QuranEntryList items={items} />
     </Section>

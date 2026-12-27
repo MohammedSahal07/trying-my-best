@@ -36,7 +36,9 @@ export function SearchField({
         onBlur={() => setFocus(false)}
         style={styles.input}
       />
-      {value ? <IconButton icon="x" label="Clear search" onPress={() => onChange('')} size={36} iconSize={16} weight="bold" /> : null}
+      {value ? (
+        <IconButton icon="x" label="Clear search" onPress={() => onChange('')} size={36} iconSize={16} weight="bold" />
+      ) : null}
     </View>
   );
 }
@@ -54,5 +56,13 @@ const styles = StyleSheet.create({
     paddingLeft: 18,
     paddingRight: 8,
   },
-  input: { flex: 1, minWidth: 0, fontFamily: font.regular, fontSize: 16, color: color.ink, paddingVertical: 12, outlineStyle: 'none' as never },
+  input: {
+    flex: 1,
+    minWidth: 0,
+    fontFamily: font.regular,
+    fontSize: 16,
+    color: color.ink,
+    paddingVertical: 12,
+    outlineStyle: 'none' as never,
+  },
 });

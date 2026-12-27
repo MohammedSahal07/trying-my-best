@@ -2,6 +2,7 @@ import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { ReduceMotion, ZoomIn } from 'react-native-reanimated';
 import { tick } from './haptics';
 import { Icon, type IconName } from './Icon';
+import { useLayout } from './layout';
 import { T } from './T';
 import { Tap } from './Tap';
 import { color, radius } from './theme';
@@ -24,6 +25,7 @@ export function Chip({
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
+  const { small } = useLayout();
   return (
     <Tap
       role={role}
@@ -34,15 +36,15 @@ export function Chip({
         tick();
         onPress();
       }}
-      style={[styles.chip, on && styles.on, style]}>
+      style={[styles.chip, on && styles.on, style, small && styles.small]}>
       {on ? (
         <Animated.View entering={ZoomIn.duration(180).reduceMotion(ReduceMotion.System)}>
-          <Icon name="check" size={16} color="#FFFFFF" weight="bold" />
+          <Icon name="check" size={small ? 13 : 16} color="#FFFFFF" weight="bold" />
         </Animated.View>
       ) : icon ? (
         <Icon name={icon} size={17} color={color.muted} />
       ) : null}
-      <T v="label" color={on ? '#FFFFFF' : color.ink} numberOfLines={1}>
+      <T v="label" color={on ? '#FFFFFF' : color.ink} numberOfLines={1} style={small && { fontSize: 12.5, letterSpacing: -0.2 }}>
         {label}
       </T>
     </Tap>
@@ -62,5 +64,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 7,
   },
+  small: { paddingHorizontal: 5, gap: 4 },
   on: { backgroundColor: color.black, borderColor: color.black },
 });

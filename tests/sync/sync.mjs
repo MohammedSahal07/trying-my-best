@@ -8,11 +8,19 @@ const { mail, startGateway, state } = await import('./gateway.mjs');
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
 const stop = startGateway();
-const site = spawn('node', [resolve(root, 'scripts/serve.mjs')], { env: { ...process.env, PORT: '8090', DIST: process.env.DIST ?? resolve(root, 'dist') }, stdio: 'ignore' });
-const sql = (q) => execFileSync('docker', ['compose', 'exec', '-T', 'db', 'psql', '-U', 'postgres', '-Atc', q], { cwd: here, encoding: 'utf8' }).trim();
+const site = spawn('node', [resolve(root, 'scripts/serve.mjs')], {
+  env: { ...process.env, PORT: '8090', DIST: process.env.DIST ?? resolve(root, 'dist') },
+  stdio: 'ignore',
+});
+const sql = (q) =>
+  execFileSync('docker', ['compose', 'exec', '-T', 'db', 'psql', '-U', 'postgres', '-Atc', q], {
+    cwd: here,
+    encoding: 'utf8',
+  }).trim();
 
 const check = (name, ok, detail) => console.log(result(name, ok, detail));
-const equal = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), `${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`);
+const equal = (name, got, want) =>
+  check(name, JSON.stringify(got) === JSON.stringify(want), `${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`);
 const step = (name) => console.log(`\n${name}`);
 
 const browser = await chromium.launch();
@@ -59,7 +67,8 @@ async function device(size) {
 
 const pass = 'a-long-test-password';
 try {
-  for (let i = 0; i < 50 && !(await fetch('http://localhost:8090').catch(() => null)); i++) await new Promise((r) => setTimeout(r, 100));
+  for (let i = 0; i < 50 && !(await fetch('http://localhost:8090').catch(() => null)); i++)
+    await new Promise((r) => setTimeout(r, 100));
   const phone = await device('phone');
   const computer = await device('desktop');
 
@@ -77,7 +86,11 @@ try {
   await phone.tap('submit-account');
   check('signed in', await phone.see('one@example.com'));
   await phone.synced();
-  check('the records are in the database', Number(sql('select count(*) from public.records')) >= 3, sql('select count(*) from public.records'));
+  check(
+    'the records are in the database',
+    Number(sql('select count(*) from public.records')) >= 3,
+    sql('select count(*) from public.records')
+  );
   check('and no longer in the no-account space', !(await phone.rows()).includes('local'));
 
   step('A second device');
@@ -114,6 +127,7 @@ try {
   await phone.synced();
   equal('it counts once on the phone', await phone.qada(), '1');
   equal('and once on the computer', await computer.qada(), '1');
+  equal('and once in the history', await computer.page.getByText('Asr not prayed').locator('visible=true').count(), 1);
 
   step('Deleting');
   await phone.go('/deen/details/reading');
@@ -130,15 +144,29 @@ try {
   await other.synced();
   equal('another person starts with nothing', await other.qada(), '0');
   const login = await (
-    await fetch('http://localhost:54321/auth/v1/token?grant_type=password', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'two@example.com', password: pass }) })
+    await fetch('http://localhost:54321/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'two@example.com', password: pass }),
+    })
   ).json();
-  const api = (path, token, init = {}) => fetch(`http://localhost:54321/rest/v1/${path}`, { ...init, headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` } });
+  const api = (path, token, init = {}) =>
+    fetch(`http://localhost:54321/rest/v1/${path}`, {
+      ...init,
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+    });
   const one = sql("select id from auth.users where email = 'one@example.com'");
   const theirs = await (await api(`records?user_id=eq.${one}`, login.access_token)).json();
   equal('asking the server directly for someone else’s records gives nothing', theirs, []);
-  const write = await api('records', login.access_token, { method: 'POST', body: JSON.stringify({ user_id: one, id: 'x', kind: 'salah', data: {}, updated_at: 1 }) });
+  const write = await api('records', login.access_token, {
+    method: 'POST',
+    body: JSON.stringify({ user_id: one, id: 'x', kind: 'salah', data: {}, updated_at: 1 }),
+  });
   check('writing into someone else’s records is refused', write.status === 403, write.status);
-  const change = await api(`records?user_id=eq.${one}`, login.access_token, { method: 'PATCH', body: JSON.stringify({ data: null }) });
+  const change = await api(`records?user_id=eq.${one}`, login.access_token, {
+    method: 'PATCH',
+    body: JSON.stringify({ data: null }),
+  });
   check('changing them is refused', change.status === 403, change.status);
   const nobody = await api('records', 'test-anon-key');
   check('without signing in nothing can be read', nobody.status === 401, nobody.status);
@@ -166,7 +194,10 @@ try {
   await other.press('Forgot password');
   check('says that an email is coming', await other.see('is on its way'));
   for (let i = 0; i < 30 && !mail.length; i++) await other.settle(100);
-  const link = mail.at(-1)?.match(/https?:\/\/[^\s"<>]*verify[^\s"<>]*/)?.[0].replaceAll('&amp;', '&');
+  const link = mail
+    .at(-1)
+    ?.match(/https?:\/\/[^\s"<>]*verify[^\s"<>]*/)?.[0]
+    .replaceAll('&amp;', '&');
   check('the email has a link', Boolean(link), mail.at(-1)?.slice(0, 300));
   await other.page.goto(link);
   await other.id('new-password').waitFor();
@@ -191,18 +222,29 @@ try {
   await phone.synced();
   await computer.synced();
   equal('reaches the other device', await computer.qada(), '0');
-  equal('no record keeps its content online', sql(`select count(*) from public.records where user_id = '${one}' and data is not null`), '0');
+  equal(
+    'no record keeps its content online',
+    sql(`select count(*) from public.records where user_id = '${one}' and data is not null`),
+    '0'
+  );
   await phone.go('/account');
   await phone.press(/^Delete my account/, false);
   await phone.tap('confirm');
   check('the account can be deleted', await phone.see('Your account was deleted.'));
-  equal('nothing of it is left online', sql(`select (select count(*) from auth.users where id = '${one}') + (select count(*) from public.records where user_id = '${one}')`), '0');
+  equal(
+    'nothing of it is left online',
+    sql(
+      `select (select count(*) from auth.users where id = '${one}') + (select count(*) from public.records where user_id = '${one}')`
+    ),
+    '0'
+  );
   equal('the other account is untouched', sql("select count(*) from auth.users where email = 'two@example.com'"), '1');
 } catch (e) {
   check('finished', false, e.message.split('\n').slice(0, 4).join(' '));
   if (process.env.SHOTS) {
     let n = 0;
-    for (const c of browser.contexts()) for (const p of c.pages()) await p.screenshot({ path: `${process.env.SHOTS}/sync-${n++}.png` });
+    for (const c of browser.contexts())
+      for (const p of c.pages()) await p.screenshot({ path: `${process.env.SHOTS}/sync-${n++}.png` });
   }
 }
 const unexpected = [...new Set(problems)].filter((p) => !/Failed to load resource/.test(p));

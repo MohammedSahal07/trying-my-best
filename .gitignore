@@ -30,8 +30,10 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
-.env*.local
+# Settings for your own computer. Never commit these.
+.env
+.env.*
+!.env.example
 
 # typescript
 *.tsbuildinfo

@@ -28,7 +28,15 @@ export default function CommitmentsScreen() {
       title="Personal Commitments"
       subtitle="Record each day honestly, whichever answer it is."
       back="/deen"
-      right={<Button kind="secondary" size="s" label="Progress" icon="calendar-dots" onPress={() => router.push('/deen/details/commitments')} />}>
+      right={
+        <Button
+          kind="secondary"
+          size="s"
+          label="Progress"
+          icon="calendar-dots"
+          onPress={() => router.push('/deen/details/commitments')}
+        />
+      }>
       <DayStrip
         date={date}
         onChange={setDate}
@@ -39,7 +47,12 @@ export default function CommitmentsScreen() {
               return (
                 <View
                   key={c.key}
-                  style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: !rec ? '#DCDCE2' : rec.kept ? hue[c.key].solid : '#3A3A40' }}
+                  style={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: 4,
+                    backgroundColor: !rec ? '#DCDCE2' : rec.kept ? hue[c.key].solid : '#3A3A40',
+                  }}
                 />
               );
             })}
@@ -64,7 +77,10 @@ function CommitmentCard({ k, name, date }: { k: CommitmentKey; name: string; dat
     if (kept != null && rec?.kept === kept) return;
     const undo = saveCommitment(k, date, kept);
     const day = relativeDay(date).toLowerCase();
-    toast(kept == null ? `Record deleted for ${day}.` : `${name}: ${kept ? 'kept' : 'not kept'} for ${day}.`, { label: 'Undo', run: undo });
+    toast(kept == null ? `Record deleted for ${day}.` : `${name}: ${kept ? 'kept' : 'not kept'} for ${day}.`, {
+      label: 'Undo',
+      run: undo,
+    });
   };
   return (
     <View style={{ gap: 14 }}>
@@ -77,7 +93,10 @@ function CommitmentCard({ k, name, date }: { k: CommitmentKey; name: string; dat
           <T v="small">{!rec ? 'Not recorded' : rec.kept ? 'Kept' : 'Not kept'}</T>
         </View>
         {rec ? (
-          <Tap onPress={() => choose(null)} style={{ minHeight: 40, paddingHorizontal: 12, justifyContent: 'center' }} aria-label={`Clear ${name}`}>
+          <Tap
+            onPress={() => choose(null)}
+            style={{ minHeight: 40, paddingHorizontal: 12, justifyContent: 'center' }}
+            aria-label={`Clear ${name}`}>
             <T v="label" color={color.muted}>
               Clear
             </T>
@@ -85,8 +104,22 @@ function CommitmentCard({ k, name, date }: { k: CommitmentKey; name: string; dat
         ) : null}
       </View>
       <View style={{ flexDirection: 'row', gap: 8 }} role="radiogroup" aria-label={name}>
-        <Chip role="radio" label="Kept" on={rec?.kept === true} onPress={() => choose(true)} style={{ flex: 1 }} testID={`${k}-kept`} />
-        <Chip role="radio" label="Not kept" on={rec?.kept === false} onPress={() => choose(false)} style={{ flex: 1 }} testID={`${k}-not`} />
+        <Chip
+          role="radio"
+          label="Kept"
+          on={rec?.kept === true}
+          onPress={() => choose(true)}
+          style={{ flex: 1 }}
+          testID={`${k}-kept`}
+        />
+        <Chip
+          role="radio"
+          label="Not kept"
+          on={rec?.kept === false}
+          onPress={() => choose(false)}
+          style={{ flex: 1 }}
+          testID={`${k}-not`}
+        />
       </View>
       <View style={{ flexDirection: 'row', gap: 24 }}>
         <View style={{ flex: 1 }}>

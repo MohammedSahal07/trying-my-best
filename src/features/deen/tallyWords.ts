@@ -3,7 +3,10 @@ import type { IconName } from '@/ui/Icon';
 import { hue, type Hue } from '@/ui/theme';
 
 /** Wording and colour for Dhikr and Du'a, which otherwise work in the same way. */
-export const TALLY: Record<TallyType, { title: string; item: string; icon: IconName; hue: Hue; empty: string; nameHint: string }> = {
+export const TALLY: Record<
+  TallyType,
+  { title: string; item: string; icon: IconName; hue: Hue; empty: string; nameHint: string }
+> = {
   dhikr: {
     title: 'Dhikr',
     item: 'dhikr',

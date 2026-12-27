@@ -52,7 +52,9 @@ const syncedKey = (space: string) => `tmb.synced.${space}`;
 
 const looksOffline = (e: unknown) =>
   (typeof navigator !== 'undefined' && navigator.onLine === false) ||
-  /fetch|network|timed? ?out|load failed/i.test(e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e));
+  /fetch|network|timed? ?out|load failed/i.test(
+    e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e)
+  );
 
 let running: Promise<void> | null = null;
 let again = false;
@@ -109,15 +111,13 @@ async function run() {
       if (useData.getState().space !== space) return;
       if (!data.length) break;
       await mergeRows(
-        data.map(
-          (r): StoredRec => ({
-            id: r.id,
-            kind: r.kind as Kind,
-            data: r.data,
-            updatedAt: Number(r.updated_at),
-            dirty: false,
-          })
-        )
+        data.map((r): StoredRec => ({
+          id: r.id,
+          kind: r.kind as Kind,
+          data: r.data,
+          updatedAt: Number(r.updated_at),
+          dirty: false,
+        }))
       );
       cursor = Number(data[data.length - 1].seq);
       kv.set(cursorKey(space), String(cursor));
@@ -173,7 +173,9 @@ export async function startSync() {
     else if (emailLink.recovery) useSync.setState({ recovering: true });
     else toast('Your email is confirmed. You are signed in.');
   } else if (emailLink?.error) {
-    toastError(/expired|invalid/i.test(emailLink.error) ? 'This link has expired or was already used. Ask for a new one.' : emailLink.error);
+    toastError(
+      /expired|invalid/i.test(emailLink.error) ? 'This link has expired or was already used. Ask for a new one.' : emailLink.error
+    );
   }
   AppState.addEventListener('change', (s) => {
     if (s === 'active') syncSoon(0);
@@ -209,14 +211,9 @@ export async function signIn(email: string, password: string): Promise<string | 
   }
 }
 
-export async function signUp(
-  email: string,
-  password: string
-): Promise<{ error?: string; needsConfirmation?: boolean }> {
+export async function signUp(email: string, password: string): Promise<{ error?: string; needsConfirmation?: boolean }> {
   try {
-    const { data, error } = await (
-      await getSupabase()
-    ).auth.signUp({ email, password, options: { emailRedirectTo: webUrl() } });
+    const { data, error } = await (await getSupabase()).auth.signUp({ email, password, options: { emailRedirectTo: webUrl() } });
     if (error) return { error: explain(error) };
     return { needsConfirmation: !data.session };
   } catch (e) {
@@ -226,9 +223,7 @@ export async function signUp(
 
 export async function sendReset(email: string): Promise<string | null> {
   try {
-    const { error } = await (
-      await getSupabase()
-    ).auth.resetPasswordForEmail(email, { redirectTo: webUrl() });
+    const { error } = await (await getSupabase()).auth.resetPasswordForEmail(email, { redirectTo: webUrl() });
     return error ? explain(error) : null;
   } catch (e) {
     return explain(e as Error);

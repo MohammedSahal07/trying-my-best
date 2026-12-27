@@ -13,7 +13,10 @@ export async function saveFile(name: string, text: string): Promise<void> {
 
 /** Lets the user choose a file and returns its text. null when they changed their mind. */
 export async function openFile(): Promise<string | null> {
-  const picked = await DocumentPicker.getDocumentAsync({ type: ['application/json', 'text/plain', 'application/octet-stream'], copyToCacheDirectory: true });
+  const picked = await DocumentPicker.getDocumentAsync({
+    type: ['application/json', 'text/plain', 'application/octet-stream'],
+    copyToCacheDirectory: true,
+  });
   if (picked.canceled) return null;
   return new File(picked.assets[0].uri).text();
 }

@@ -1,0 +1,11 @@
+node_modules
+dist
+android
+ios
+.expo
+package-lock.json
+data/sources
+src/library/*.json
+src/ui/art-data.ts
+src/ui/icon-data.ts
+AGENTS.md

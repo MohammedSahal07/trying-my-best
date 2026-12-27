@@ -107,8 +107,7 @@ export function computeQada({ salah, past, makeups }: QadaInputs): QadaTotals {
   return totals;
 }
 
-export const totalOutstanding = (t: QadaTotals) =>
-  PRAYER_IDS.reduce((sum, p) => sum + t[p].outstanding, 0);
+export const totalOutstanding = (t: QadaTotals) => PRAYER_IDS.reduce((sum, p) => sum + t[p].outstanding, 0);
 
 export type PastPreview = {
   /** Calendar days in the range. */

@@ -29,7 +29,15 @@ export default function Food() {
     <Screen
       title="Food"
       back="/wellness"
-      right={<Button kind="secondary" size="s" label="Progress" icon="calendar-dots" onPress={() => router.push('/wellness/details/calories')} />}>
+      right={
+        <Button
+          kind="secondary"
+          size="s"
+          label="Progress"
+          icon="calendar-dots"
+          onPress={() => router.push('/wellness/details/calories')}
+        />
+      }>
       <DayStrip
         date={date}
         onChange={setDate}
