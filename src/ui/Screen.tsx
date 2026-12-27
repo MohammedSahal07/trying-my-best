@@ -1,6 +1,6 @@
 import { useRouter, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { IconButton } from './Button';
 import { Icon, type IconName } from './Icon';
@@ -12,6 +12,15 @@ import { color, radius, type Hue } from './theme';
 export function useGoBack(fallback: Href) {
   const router = useRouter();
   return () => (router.canGoBack() ? router.back() : router.replace(fallback));
+}
+
+/** Fills the page and, on phones, moves its lower edge up so the keyboard never covers a field or a Save button. */
+export function KeyboardSpace({ children }: { children: ReactNode }) {
+  return (
+    <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} style={styles.page}>
+      {children}
+    </KeyboardAvoidingView>
+  );
 }
 
 /** The frame around every screen: safe areas, title, back button and a comfortable reading width. */
@@ -40,7 +49,7 @@ export function Screen({
   const maxWidth = full ? 1120 : 720;
   const side = compact ? 18 : 32;
   return (
-    <View style={styles.page}>
+    <KeyboardSpace>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         style={{ flex: 1 }}
@@ -74,7 +83,7 @@ export function Screen({
           <View style={{ width: '100%', maxWidth: maxWidth, gap: 10 }}>{footer}</View>
         </View>
       ) : null}
-    </View>
+    </KeyboardSpace>
   );
 }
 

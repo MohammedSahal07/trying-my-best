@@ -3,7 +3,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import { IconButton } from './Button';
 import { useInset, useLayout } from './layout';
-import { useGoBack } from './Screen';
+import { KeyboardSpace, useGoBack } from './Screen';
 import { T } from './T';
 import { color } from './theme';
 
@@ -39,7 +39,7 @@ export function ListScreen<I>({
   const side = compact ? 18 : 32;
   const frame = { width: '100%', maxWidth: 720 + side * 2, marginHorizontal: 'auto', paddingHorizontal: side } as const;
   return (
-    <View style={{ flex: 1, backgroundColor: color.bg }}>
+    <KeyboardSpace>
       <View style={{ paddingTop: inset('top', wide ? 30 : 10) }}>
         <View style={[frame, { gap: 14, paddingBottom: 12 }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 48, gap: 12 }}>
@@ -71,6 +71,6 @@ export function ListScreen<I>({
         style={{ flex: 1 }}
       />
       {footer}
-    </View>
+    </KeyboardSpace>
   );
 }
