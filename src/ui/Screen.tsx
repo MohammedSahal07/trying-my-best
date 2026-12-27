@@ -16,9 +16,12 @@ export function useGoBack(fallback: Href) {
 
 /** Fills the page and, on phones, moves its lower edge up so the keyboard never covers a field or a Save button. */
 export function KeyboardSpace({ children }: { children: ReactNode }) {
+  const inset = useInset();
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} style={styles.page}>
       {children}
+      {/* Keeps the clock and battery readable when the page scrolls behind them. */}
+      <View pointerEvents="none" style={[styles.statusBar, { height: inset('top') }]} />
     </KeyboardAvoidingView>
   );
 }
@@ -270,6 +273,7 @@ export function Note({
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: color.bg },
+  statusBar: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: color.bg },
   bar: { flexDirection: 'row', alignItems: 'center', minHeight: 48 },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, minHeight: 48, paddingTop: 4 },
   sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 32 },

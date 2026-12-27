@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Keyboard, Platform, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown, ReduceMotion } from 'react-native-reanimated';
 import { create } from 'zustand';
 import { Button } from './Button';
@@ -17,11 +17,18 @@ type ToastData = { id: number; text: string; tone: 'ok' | 'error'; action?: { la
 const useToast = create<{ toast: ToastData | null }>(() => ({ toast: null }));
 let nextId = 1;
 
+/** On touch screens the keyboard would hide the message, so it closes first. */
+const closeKeyboard = () => {
+  if (Platform.OS !== 'web' || window.matchMedia('(pointer: coarse)').matches) Keyboard.dismiss();
+};
+
 export function toast(text: string, action?: ToastData['action']) {
   success();
+  closeKeyboard();
   useToast.setState({ toast: { id: nextId++, text, tone: 'ok', action } });
 }
 export function toastError(text: string) {
+  closeKeyboard();
   useToast.setState({ toast: { id: nextId++, text, tone: 'error' } });
 }
 const hide = (id: number) => useToast.setState((s) => (s.toast?.id === id ? { toast: null } : s));
