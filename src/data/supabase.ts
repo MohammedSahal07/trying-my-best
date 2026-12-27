@@ -4,7 +4,7 @@ import { kv } from './kv';
 
 /*
  * Online accounts are optional. Without these two values the app keeps everything on the device.
- * They come from a .env.local file on your computer, or from GitHub repository variables, never from
+ * They come from a .env.local file on your computer, or from GitHub Actions secrets, never from
  * the source code. The key is Supabase's public "publishable"/"anon" key; the database rules in
  * supabase/migrations keep each person's records private.
  */

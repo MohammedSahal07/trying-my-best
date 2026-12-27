@@ -1,0 +1,79 @@
+# Trying My Best: guide for developers and coding assistants
+
+An Expo (SDK 58), React Native and TypeScript app for iPhone, Android and the web. Read `AGENTS.md` for Expo's own rules. The owner is a beginner, so explain steps to them in simple English.
+
+## Commands
+
+| Command                              | What it does                                                                                                        |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `npm run web`                        | Development website on port 8081                                                                                    |
+| `npm run check`                      | Types, lint and unit tests. Run before every commit                                                                 |
+| `npm run build:web`, `npm run serve` | Finished website in `dist/`, shown on port 8080                                                                     |
+| `npm run build:android`              | `TryingMyBest.apk`. Needs the Android SDK                                                                           |
+| `npm run build:data`                 | Rebuilds the food, exercise and icon files from `data/`                                                             |
+| `npm run test:browser`               | Uses the app like a person, on phone and desktop sizes. `APP_URL` chooses the address, `ONLY="words"` runs one part |
+| `npm run test:offline`               | Installing, offline use, backups and updates. Needs `dist/`                                                         |
+| `npm run test:sync`                  | Two devices with a real Postgres, GoTrue and PostgREST. Needs Docker, see `tests/sync/run.sh`                       |
+
+The browser tests need Playwright (`npm install --no-save playwright && npx playwright install chromium`).
+
+## Where things are
+
+- `src/app/` screens and routes. `(tabs)/deen`, `(tabs)/wellness`, `(tabs)/account`
+- `src/core/` rules and arithmetic without any interface: dates, Qada, streaks, totals, calories. Covered by `tests/core.test.ts`
+- `src/data/` saving, sync, backup. Screens use the functions in `actions.ts` and the `useTable` hook
+- `src/library/` food and exercise lists. The JSON files are generated. Change `data/` and `scripts/`, not the JSON
+- `src/ui/` buttons, rings, charts, sheets, colours (`theme.ts`)
+- `src/features/` larger pieces shared by screens
+- `supabase/migrations/` the online database. Add a new file for each change and keep it safe to run twice
+- `scripts/`, `.github/workflows/` building and publishing
+
+A file that ends in `.web.ts(x)` replaces the file of the same name in browsers. Do not give a JSON file the same base name as a TypeScript file next to it, because Metro mixes them up.
+
+## How saving works
+
+- Every record is `{ id, kind, data, updatedAt, dirty }`. `data: null` means deleted and is kept so that the deletion can sync.
+- Browsers use IndexedDB, phones use SQLite. Each account has its own space on the device, and signing out removes that space.
+- One record per day has an id made from its date (for example the Salah of one prayer on one day), so saving twice can never make a duplicate.
+- Sync sends changed records with the `push_records` function and fetches everything after the last seen `seq`. If two devices changed the same record, the later edit is kept.
+- Without the `EXPO_PUBLIC_SUPABASE_*` values there are no accounts, and the app says so.
+
+## Rules that must not break
+
+**My Deen**
+
+- My Deen and My Wellness stay separate. Never combine worship and wellness in one score. No points, ranks, levels, streak rewards or guilt messages.
+- No entry is "Not recorded". It is never shown as missed, avoided or zero, and averages use recorded days only. This also applies to food and exercise.
+- Salah has exactly four answers: prayed alone, prayed in jama'ah, prayed as qada, didn't pray.
+- The Qada total is **calculated**, never stored: missed daily prayers + past missed prayers − make-ups, for each prayer (`src/core/qada.ts`).
+  - "Didn't pray" adds one, once, however often the day is opened or edited.
+  - "Prayed as qada" in the daily record does not change the total. Only a make-up entry in the Qada section lowers it.
+  - Correcting or deleting a mistaken "Didn't pray" takes the addition away and is shown in the history as a correction, not a make-up.
+  - The total never goes below zero. A date range never counts the same day and prayer twice.
+- Qur'an listening is separate from reading and never counts as reading.
+- Dhikr and Du'a have no suggestions or preloaded items.
+- The Qada calculator is a counting tool. Never present it as a ruling.
+
+**My Wellness**
+
+- The food list is halal only, and the app shows no halal switch or label. Leave out anything whose status cannot be checked: meat, restaurant food, branded products, rennet cheese.
+- Never invent nutrition numbers. Missing values stay empty and are shown as "No data". Dishes and calories used are labelled as estimates.
+- No pictures of people in any style, and no brands or logos.
+- Do not claim that a library is complete.
+
+**Privacy and cost**
+
+- No passwords, keys or personal records in the code or in GitHub. Only `.env.example` without values is committed.
+- Every table online has row level security. `tests/sync/sync.mjs` proves that one person cannot read or change another person's records. Keep that test.
+- No analytics and no paid services without asking the owner and explaining the cost first.
+- Only use data, pictures and libraries with a licence that allows it, and add them to `THIRD-PARTY.md` and `src/library/credits.ts`.
+
+**Design**
+
+- White background, black for important actions. Colours belong to sections, charts and labels: use `hue` in `theme.ts`.
+- Every screen works at 320 px wide, and on tablet and desktop. Every control has a label for screen readers. Animations are short and follow the "reduce motion" setting.
+- Every list has loading, empty and error states, and every delete can be undone or asks first.
+
+## Prepared for later
+
+These are not built yet: prayer-time reminders, Qibla, fasting, Islamic calendar, a private journal. To add one, add its record kind to `src/core/types.ts` (sync and backup then include it by themselves), a screen under `src/app/(tabs)/deen/`, and its tile on the My Deen dashboard. Reminders and Qibla also need `expo-notifications`, `expo-location` and a permission text in `app.config.ts`.

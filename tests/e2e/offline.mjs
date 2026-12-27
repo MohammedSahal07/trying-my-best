@@ -60,6 +60,17 @@ try {
     []
   );
 
+  // Test browsers do not send the install message themselves, so a stand-in is sent on the first screen.
+  await page.evaluate(() => {
+    const e = new Event('beforeinstallprompt', { cancelable: true });
+    e.prompt = async () => void (window.asked = true);
+    e.userChoice = Promise.resolve({ outcome: 'dismissed' });
+    window.dispatchEvent(e);
+  });
+  await h.press(/^Account and settings/, false);
+  await h.press('Install the app');
+  check('the install button opens the browser’s own question', await page.evaluate(() => window.asked === true));
+
   server.kill();
   await page.waitForTimeout(300);
   await h.go('/deen/salah');

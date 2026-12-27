@@ -1,4 +1,7 @@
 import { toast } from '@/ui/feedback';
+import { listenForInstall } from './installEvent';
+
+listenForInstall();
 
 /** Keeps a copy of the app in the browser, so it opens without internet, and offers updates when they are ready. */
 export function startOffline() {

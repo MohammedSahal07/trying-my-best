@@ -4,22 +4,7 @@ import { Button } from '@/ui/Button';
 import { toast } from '@/ui/feedback';
 import { Section } from '@/ui/Screen';
 import { T } from '@/ui/T';
-
-type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
-
-/* Chrome and Edge tell the page when the app can be installed. The event comes early, so it is kept. */
-let ready: InstallEvent | null = null;
-const listeners = new Set<() => void>();
-const tell = () => listeners.forEach((l) => l());
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  ready = e as InstallEvent;
-  tell();
-});
-window.addEventListener('appinstalled', () => {
-  ready = null;
-  tell();
-});
+import { installEvent, onInstallChange } from './installEvent';
 
 const installed = () =>
   window.matchMedia('(display-mode: standalone), (display-mode: window-controls-overlay)').matches ||
@@ -43,13 +28,7 @@ function stepsFor(): string[] {
 }
 
 export function InstallHelp() {
-  const event = useSyncExternalStore(
-    (l) => {
-      listeners.add(l);
-      return () => listeners.delete(l);
-    },
-    () => ready
-  );
+  const event = useSyncExternalStore(onInstallChange, installEvent);
   if (installed()) return null;
   return (
     <Section title="Use it like an app">

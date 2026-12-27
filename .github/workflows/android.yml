@@ -1,0 +1,36 @@
+# Builds the Android app (APK) and adds it to the "Releases" page of this repository.
+# Start it by hand: Actions > Android app > Run workflow.
+name: Android app
+on: workflow_dispatch
+permissions: { contents: write }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      EXPO_NO_TELEMETRY: 1
+      ANDROID_VERSION_CODE: ${{ github.run_number }}
+      # Optional, for accounts and sync. See the README.
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+      EXPO_PUBLIC_WEB_URL: ${{ vars.WEB_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npm run build:android
+      - name: Sign with your own key, if you added one
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then echo "No key added. The APK keeps the shared test key."; exit 0; fi
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/app.jks"
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" sign --ks "$RUNNER_TEMP/app.jks" --ks-pass env:KEYSTORE_PASSWORD TryingMyBest.apk
+          rm "$RUNNER_TEMP/app.jks"
+      - name: Add it to Releases
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "android-${{ github.run_number }}" TryingMyBest.apk --title "Android app ${{ github.run_number }}" --notes "Open this page on your Android phone and tap TryingMyBest.apk."

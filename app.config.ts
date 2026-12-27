@@ -21,7 +21,8 @@ const config: ExpoConfig = {
   },
   android: {
     package: 'app.tryingmybest',
-    versionCode: 1,
+    // Every new APK needs a higher number, or phones refuse the update. The GitHub workflow counts up by itself.
+    versionCode: Number(process.env.ANDROID_VERSION_CODE ?? 1),
     adaptiveIcon: {
       backgroundColor: '#FFFFFF',
       foregroundImage: './assets/android-icon-foreground.png',
@@ -42,6 +43,7 @@ const config: ExpoConfig = {
     'expo-sqlite',
     'expo-font',
     'expo-sharing',
+    'expo-system-ui',
     ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 180, backgroundColor: '#FFFFFF' }],
   ],
   experiments: { baseUrl: basePath, typedRoutes: true },
