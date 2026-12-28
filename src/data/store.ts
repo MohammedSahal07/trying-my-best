@@ -75,8 +75,9 @@ function apply(recs: StoredRec[]) {
 
 let queue: Promise<unknown> = Promise.resolve();
 function persist(space: string, recs: StoredRec[]) {
-  const job = queue.then(() => storage.save(space, recs));
-  queue = job.then(
+  // Browsers keep the order themselves, so a save starts at once instead of waiting for the one before it.
+  const job = storage.keepsOrder ? storage.save(space, recs) : queue.then(() => storage.save(space, recs));
+  queue = Promise.all([queue, job]).then(
     () => {
       if (useData.getState().saveError) useData.setState({ saveError: null });
     },

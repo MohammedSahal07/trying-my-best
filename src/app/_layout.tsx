@@ -9,7 +9,7 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { startStore, useData } from '@/data/store';
@@ -46,13 +46,7 @@ export default function RootLayout() {
     if (saveError) toastError(saveError);
   }, [saveError]);
 
-  if (!ready) {
-    return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' }}>
-        <ActivityIndicator color="#000000" aria-label="Loading your records" />
-      </View>
-    );
-  }
+  if (!ready) return <Waiting />;
   if (status === 'error') {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 14, backgroundColor: '#FFFFFF' }}>
@@ -69,9 +63,26 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
       <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#FFFFFF' } }} />
+      <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: '#FFFFFF' } }}>
+        <Stack.Screen name="index" options={{ title: 'Trying My Best' }} />
+        <Stack.Screen name="+not-found" options={{ title: 'Trying My Best' }} />
+      </Stack>
       <ToastHost />
       <ConfirmHost />
     </GestureHandlerRootView>
+  );
+}
+
+/** Usually this takes a blink, so the spinner only appears when it takes longer. The opening then starts on a clean page. */
+function Waiting() {
+  const [long, setLong] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setLong(true), 600);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' }}>
+      {long ? <ActivityIndicator color="#000000" aria-label="Loading your records" /> : null}
+    </View>
   );
 }

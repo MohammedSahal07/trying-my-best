@@ -21,23 +21,26 @@ circle-dashed repeat house device-mobile desktop database
   .split(/\s+/);
 
 const WEIGHTS = ['regular', 'bold', 'duotone', 'fill'];
+const pathsOf = (name, weight) => {
+  const file = weight === 'regular' ? name : `${name}-${weight}`;
+  const svg = readFileSync(new URL(`node_modules/@phosphor-icons/core/assets/${weight}/${file}.svg`, root), 'utf8');
+  return [...svg.matchAll(/<path d="([^"]+)"([^>]*)>/g)].map(([, d, rest]) =>
+    /opacity="0.2"/.test(rest) ? { d, soft: true } : { d }
+  );
+};
 const icons = {};
-for (const name of PHOSPHOR) {
-  icons[name] = {};
-  for (const w of WEIGHTS) {
-    const file = w === 'regular' ? name : `${name}-${w}`;
-    const svg = readFileSync(new URL(`node_modules/@phosphor-icons/core/assets/${w}/${file}.svg`, root), 'utf8');
-    const paths = [...svg.matchAll(/<path d="([^"]+)"([^>]*)>/g)].map(([, d, rest]) =>
-      /opacity="0.2"/.test(rest) ? { d, soft: true } : { d }
-    );
-    icons[name][w] = paths;
-  }
-}
+for (const name of PHOSPHOR) icons[name] = Object.fromEntries(WEIGHTS.map((w) => [w, pathsOf(name, w)]));
+
+// The two very large icons of the home screen: the soft filling of the two-tone icon with a finer outline.
+const large = {};
+for (const name of ['star-and-crescent', 'heartbeat'])
+  large[name] = [...pathsOf(name, 'duotone').filter((p) => p.soft), ...pathsOf(name, 'light')];
 writeFileSync(
   new URL('src/ui/icon-data.ts', root),
   `// Made by scripts/build-icons.mjs from Phosphor Icons (MIT). Do not edit by hand.
 export type IconPath = { d: string; soft?: boolean };
 export type IconWeight = 'regular' | 'bold' | 'duotone' | 'fill';
 export const ICONS = ${JSON.stringify(icons)} satisfies Record<string, Record<IconWeight, IconPath[]>>;
+export const LARGE_ICONS = ${JSON.stringify(large)} satisfies Record<string, IconPath[]>;
 `
 );

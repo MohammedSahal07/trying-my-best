@@ -5,6 +5,8 @@ A private app for your daily Deen and your wellness. It has two separate section
 - **My Deen**: Salah, Qada, Qur'an reading and listening, your own Dhikr and Du'a, and personal commitments.
 - **My Wellness**: workouts and food.
 
+The app opens with its name and then shows these two options. Inside a section, the **Home** button (a small house) brings you back to them.
+
 It works in a browser on Windows, iPhone and Android. It can be installed like an app, it works without internet, and it can be built as an Android app (APK).
 
 Your records stay on your device. If you turn on accounts (optional, free), they are also saved in your own private online database, so your phone and computer show the same records. Records are never saved in this code folder or on GitHub.

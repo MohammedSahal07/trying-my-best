@@ -3,7 +3,7 @@
  *   APP_URL=http://localhost:8080 node tests/e2e/flows.mjs [phone|desktop]
  * Both halves of the app run at the same time, each in its own clean browser profile.
  */
-import { chromium, finish, result, helpers, SIZES, watch } from './lib.mjs';
+import { base, chromium, finish, result, helpers, SIZES, watch } from './lib.mjs';
 import { seedPage } from './seed.mjs';
 
 const browser = await chromium.launch();
@@ -40,17 +40,142 @@ const run = async (device, part) => {
 
   const deen = [
     [
-      'Opens on My Deen and switches sections',
+      'Opening and the home screen',
       async () => {
-        await go('/');
+        const opening = page.locator('[data-testid="opening"]');
+        const shown = async (x) => (await page.locator(`[data-testid="${x}"]:visible`).count()) > 0;
+        const path = () => page.url().replace(base, '');
+        const atHome = async (name) => {
+          await h.id('home-deen').waitFor();
+          await settle(500);
+          equal(
+            name,
+            [path(), await opening.count(), await shown('home-wellness'), await shown('tab-deen')],
+            ['/', 0, true, false]
+          );
+        };
+        await page.goto(`${base}/`);
+        await opening.waitFor({ timeout: 25_000 });
+        equal('the opening shows the name', (await opening.innerText()).replace(/\s+/g, ' '), 'Trying My Best');
+        await opening.waitFor({ state: 'detached' });
+        await atHome('then the home screen, without the side menu or the bottom bar');
+        const buttons = page.getByRole('button').locator('visible=true');
+        equal('with two options and nothing else', await buttons.allInnerTexts(), ['My Deen', 'My Wellness']);
+        equal('and no pictures of progress', await page.locator('[data-photo]:visible, [role=tablist]:visible').count(), 0);
+        const boxes = await Promise.all(['home-deen', 'home-wellness'].map((x) => h.id(x).boundingBox()));
+        check('both are large', Math.min(...boxes.flatMap((b) => [b.width, b.height])) >= 300, JSON.stringify(boxes));
+
+        await page.reload();
+        await atHome('refreshing the page does not repeat the opening');
+        await tap('home-deen');
+        equal(
+          'My Deen opens its dashboard',
+          [await h.opened('My Deen'), path(), await shown('salah-ring')],
+          ['My Deen', '/deen', true]
+        );
+        await page.goBack();
+        await atHome('the browser’s back button returns home');
+        await tap('home-wellness');
+        equal(
+          'My Wellness opens its dashboard',
+          [await h.opened('My Wellness'), path(), await shown('ring-workouts')],
+          ['My Wellness', '/wellness', true]
+        );
+        await page.reload();
+        await h.id('ring-food').waitFor();
+        equal('refreshing stays on the dashboard', [path(), await h.title()], ['/wellness', 'My Wellness']);
+        await tap('go-home');
+        await atHome('the Home button returns home');
+
+        await h.id('home-deen').focus();
+        await page.keyboard.press('Enter');
+        await settle(700);
+        equal('the keyboard works too', path(), '/deen');
+        await tap('record-salah');
+        await settle();
+        await tap('go-home');
+        await atHome('Home also works from an inner page');
+        // Browsers forget the earlier steps when a page is refreshed, so here Back may stay on the home screen once.
+        await page.goBack();
+        await settle();
+        check('Back does not return to an old page', ['about:blank', `${base}/`].includes(page.url()), page.url());
+
+        await page.goto('about:blank');
+        await page.goto(`${base}/`);
+        await atHome('opening the address again in the same tab goes straight home');
+        await tap('home-deen');
+        await tap('record-salah');
+        await tap('go-home');
+        await atHome('Home closes everything that was open');
+        await page.goBack();
+        await settle();
+        equal('so Back then leaves the app', page.url(), 'about:blank');
+
+        await go('/deen/qada');
+        equal('a link opens its page directly', [path(), await h.title()], ['/deen/qada', 'Qada']);
+        await tap('go-home');
+        await atHome('and Home works from there');
+
+        await page.goto(`${base}/index.html`);
+        await atHome('the address of the file opens the home screen');
+        await page.goto(`${base}/not-a-page`);
+        check('a wrong address is explained', await see('This page does not exist'));
+        await press('Go to the home screen');
+        await atHome('and leads home');
+      },
+    ],
+
+    [
+      'Opening with less motion, and skipping it',
+      async () => {
+        const calm = await browser.newContext({ viewport: SIZES[device], reducedMotion: 'reduce', serviceWorkers: 'block' });
+        const first = await calm.newPage();
+        watch(first, problems);
+        const moves = () =>
+          first.locator('[data-testid="opening"]').evaluate((e) =>
+            [...e.querySelectorAll('*')].map((x) => {
+              const { opacity, transform, strokeDashoffset } = getComputedStyle(x);
+              return [opacity, transform, strokeDashoffset].join();
+            })
+          );
+        await first.goto(`${base}/`);
+        await first.locator('[data-testid="opening"]').waitFor({ timeout: 25_000 });
+        await first.waitForTimeout(150);
+        const before = await moves();
+        await first.waitForTimeout(300);
+        equal('nothing moves', await moves(), before);
+        check(
+          'and the name can be read',
+          before.every((x) => x.startsWith('1,'))
+        );
+        await first.locator('[data-testid="opening"]').waitFor({ state: 'detached' });
+        await first.locator('[data-testid="home-wellness"]').click();
+        await first.locator('[data-testid="ring-workouts"]').waitFor();
+        await calm.close();
+
+        const quick = await browser.newContext({ viewport: SIZES[device], serviceWorkers: 'block' });
+        const second = await quick.newPage();
+        await second.goto(`${base}/`);
+        await second.locator('[data-testid="opening"]').waitFor({ timeout: 25_000 });
+        const start = Date.now();
+        await second.mouse.click(60, 60);
+        await second.locator('[data-testid="opening"]').waitFor({ state: 'detached' });
+        check('a tap skips the opening', Date.now() - start < 1200, `${Date.now() - start} ms`);
+        check('without choosing anything', second.url() === `${base}/`, second.url());
+        await quick.close();
+      },
+    ],
+
+    [
+      'Switches sections',
+      async () => {
+        await go('/deen');
         equal('starts at My Deen', await h.title(), 'My Deen');
         await tap('tab-wellness');
-        await settle();
-        equal('My Wellness opens on its dashboard', await h.title(), 'My Wellness');
+        equal('My Wellness opens on its dashboard', await h.opened('My Wellness'), 'My Wellness');
         check('no invented numbers on a new device', await see('Not recorded'));
         await tap('tab-deen');
-        await settle();
-        equal('back to My Deen', await h.title(), 'My Deen');
+        equal('back to My Deen', await h.opened('My Deen'), 'My Deen');
       },
     ],
 
@@ -196,6 +321,14 @@ const run = async (device, part) => {
         equal('counts taps', await text('count-My own dhikr'), '3');
         await go('/deen/dhikr');
         equal('the count is kept', await text('count-My own dhikr'), '3');
+        await page.evaluate(() => {
+          const add = [...document.querySelectorAll('[aria-label="Add one to My own dhikr"]')].pop();
+          for (let i = 0; i < 5; i++) add.click();
+          window.location.reload();
+        });
+        await settle(600);
+        await h.id('count-My own dhikr').waitFor();
+        equal('also when the page closes right after the last tap', await text('count-My own dhikr'), '8');
         await go('/deen/dua');
         check('du’a has its own list', !(await page.locator('body').innerText()).includes('My own dhikr'));
       },
@@ -382,7 +515,7 @@ const run = async (device, part) => {
     [
       'Nothing is wider than the screen',
       async () => {
-        for (const p of ['/deen', '/deen/salah', '/deen/qada', '/deen/qada/calculator', '/account']) await fits(p);
+        for (const p of ['/', '/deen', '/deen/salah', '/deen/qada', '/deen/qada/calculator', '/account']) await fits(p);
       },
     ]
   );

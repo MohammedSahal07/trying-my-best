@@ -34,6 +34,8 @@ export const prayerHue: Record<PrayerId, Hue & { icon: string }> = {
 };
 
 export const hue = {
+  deen: { solid: '#5538B5', soft: '#EDE8FA', deep: '#3D2689' },
+  wellness: { solid: '#5B8C1A', soft: '#EFF6E2', deep: '#3E620F' },
   salah: { solid: '#3C8DE8', soft: '#E7F1FD', deep: '#1F5FA8' },
   qada: { solid: '#3A3A40', soft: '#F0F0F3', deep: '#000000' },
   reading: { solid: '#0E8A5F', soft: '#E3F5EE', deep: '#07613F' },

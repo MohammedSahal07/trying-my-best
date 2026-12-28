@@ -30,6 +30,7 @@ type Row = { id: string; kind: Kind; data: string | null; updated_at: number; di
 
 export const storage: RecordStorage = {
   persistent: true,
+  keepsOrder: false,
   async load(space) {
     const db = await open();
     const rows = await db.getAllAsync<Row>('SELECT id, kind, data, updated_at, dirty FROM records WHERE space = ?', space);

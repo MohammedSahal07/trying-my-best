@@ -67,6 +67,8 @@ try {
     e.userChoice = Promise.resolve({ outcome: 'dismissed' });
     window.dispatchEvent(e);
   });
+  await h.id('opening').waitFor({ state: 'detached' });
+  await h.tap('home-deen');
   await h.press(/^Account and settings/, false);
   await h.press('Install the app');
   check('the install button opens the browser’s own question', await page.evaluate(() => window.asked === true));
@@ -107,6 +109,12 @@ try {
   await context.close();
 
   ({ context, page, h } = await open());
+  await page.goto(`${process.env.APP_URL}/`);
+  await h.id('opening').waitFor();
+  check('opening the app again, without internet, plays the opening', true);
+  await h.id('opening').waitFor({ state: 'detached' });
+  await h.tap('home-wellness');
+  check('and the home screen works', await h.see('Workout days'));
   await h.go('/deen/salah');
   equal('records are still there after closing the browser', await h.id('fajr-jamaah').getAttribute('aria-checked'), 'true');
 

@@ -39,6 +39,7 @@ const finished = (tx: IDBTransaction) =>
 
 export const storage: RecordStorage = {
   persistent: true,
+  keepsOrder: true,
   async load(space) {
     const db = await open();
     if (!db) {
@@ -71,6 +72,8 @@ export const storage: RecordStorage = {
     const tx = db.transaction(STORE, 'readwrite');
     const store = tx.objectStore(STORE);
     for (const r of recs) store.put({ ...r, space });
+    // Finishes at once, so the last tap is kept even if the page is closed right after it.
+    tx.commit?.();
     return finished(tx);
   },
   async clear(space) {

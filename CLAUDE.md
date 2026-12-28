@@ -33,6 +33,13 @@ Android notes: the build needs Java 17. `npm run build:android` starts from a cl
 
 A file that ends in `.web.ts(x)` replaces the file of the same name in browsers. Do not give a JSON file the same base name as a TypeScript file next to it, because Metro mixes them up.
 
+## How the app opens
+
+- `/` (`src/app/index.tsx`) is the home screen: My Deen and My Wellness, and nothing else. No numbers, charts, records or links to sections belong there, and it has no side menu or bottom bar because it sits outside `(tabs)`.
+- The opening animation (`src/features/home/Opening.tsx`) plays once for each launch and only on `/`. `src/features/home/launch.ts` remembers that it played: in the browser's session storage, so a refresh does not repeat it, and closing the app forgets it. A link or shortcut to another page opens that page directly.
+- With "reduce motion" the name stands still for a moment and nothing moves. A tap skips the opening.
+- The Home button in the bottom bar and the side menu uses `router.dismissTo('/')`, so the pages that were open are closed and Back then leaves the app.
+
 ## How photos work
 
 - Every food and exercise shows a real photo of an object, through `<Photo art="name" />` (`src/ui/Photo.tsx`, and `Photo.web.tsx` in browsers).
@@ -45,7 +52,7 @@ A file that ends in `.web.ts(x)` replaces the file of the same name in browsers.
 ## How saving works
 
 - Every record is `{ id, kind, data, updatedAt, dirty }`. `data: null` means deleted and is kept so that the deletion can sync.
-- Browsers use IndexedDB, phones use SQLite. Each account has its own space on the device, and signing out removes that space.
+- Browsers use IndexedDB, phones use SQLite. In browsers a save starts the moment something is tapped and does not wait for the one before it, so nothing is lost when the page closes right after a tap. Each account has its own space on the device, and signing out removes that space.
 - One record per day has an id made from its date (for example the Salah of one prayer on one day), so saving twice can never make a duplicate.
 - Sync sends changed records with the `push_records` function and fetches everything after the last seen `seq`. If two devices changed the same record, the later edit is kept.
 - Without the `EXPO_PUBLIC_SUPABASE_*` values there are no accounts, and the app says so.

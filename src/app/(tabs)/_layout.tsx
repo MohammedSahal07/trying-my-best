@@ -1,4 +1,6 @@
 import { Tabs, usePathname, useRouter } from 'expo-router';
+import { useEffect } from 'react';
+import { launched } from '@/features/home/launch';
 import { BottomBar, SideBar } from '@/features/Shell';
 import { useLayout } from '@/ui/layout';
 
@@ -6,6 +8,10 @@ export default function TabsLayout() {
   const { wide } = useLayout();
   const router = useRouter();
   const path = usePathname();
+  // Opened from a link or a shortcut: the page shows at once, and going home later is not a new launch.
+  useEffect(launched, []);
+  // Goes back to the home screen, wherever this section was opened from.
+  const home = () => router.dismissTo('/');
   return (
     <Tabs
       backBehavior="history"
@@ -21,7 +27,7 @@ export default function TabsLayout() {
           if (wide || path.startsWith(`/${section}`) || !tab) router.navigate(`/${section}`);
           else navigateToTab(tab.key);
         };
-        return wide ? <SideBar onSection={open} /> : <BottomBar onSection={open} />;
+        return wide ? <SideBar onSection={open} onHome={home} /> : <BottomBar onSection={open} onHome={home} />;
       }}>
       <Tabs.Screen name="deen" options={{ title: 'My Deen' }} />
       <Tabs.Screen name="wellness" options={{ title: 'My Wellness' }} />

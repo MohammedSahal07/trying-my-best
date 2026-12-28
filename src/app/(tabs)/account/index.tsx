@@ -23,7 +23,7 @@ export default function Account() {
   const { configured, signedIn, recovering } = useSync();
   const persistent = useData((s) => s.persistent);
   return (
-    <Screen title="Account and settings" back="/deen">
+    <Screen title="Account and settings" back="/">
       {persistent ? null : (
         <Note tone="bad" icon="warning-circle">
           This browser does not let the app save anything, so your records will be gone when you close it. This happens in private

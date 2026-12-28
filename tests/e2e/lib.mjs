@@ -33,6 +33,15 @@ export function finish() {
 export function helpers(page) {
   const id = (x) => page.locator(`[data-testid="${x}"]:visible`).first();
   const button = (name, exact = true) => page.getByRole('button', { name, exact }).locator('visible=true').first();
+  /** The title that is really on top, not one from a screen underneath. */
+  const title = () =>
+    page.evaluate(() => {
+      for (const el of document.querySelectorAll('h1,[role=heading][aria-level="1"]')) {
+        const r = el.getBoundingClientRect();
+        if (r.width && el.contains(document.elementFromPoint(r.x + 6, r.y + r.height / 2))) return el.textContent;
+      }
+      return null;
+    });
   return {
     id,
     button,
@@ -55,15 +64,12 @@ export function helpers(page) {
       await page.goto(base + path, { waitUntil: 'load' });
       await page.getByRole('heading', { level: 1 }).first().waitFor({ timeout: 25_000 });
     },
-    /** The title that is really on top, not one from a screen underneath. */
-    title: () =>
-      page.evaluate(() => {
-        for (const el of document.querySelectorAll('h1,[role=heading][aria-level="1"]')) {
-          const r = el.getBoundingClientRect();
-          if (r.width && el.contains(document.elementFromPoint(r.x + 6, r.y + r.height / 2))) return el.textContent;
-        }
-        return null;
-      }),
+    title,
+    /** Waits up to four seconds for a screen to open. Returns the title that is on top then. */
+    opened: async (wanted) => {
+      for (let i = 0; i < 40 && (await title()) !== wanted; i++) await page.waitForTimeout(100);
+      return title();
+    },
     settle: (ms = 350) => page.waitForTimeout(ms),
   };
 }

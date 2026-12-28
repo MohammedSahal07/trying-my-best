@@ -7,6 +7,8 @@ import type { StoredRec } from '@/core/types';
 export interface RecordStorage {
   /** false when the browser refuses storage: records then last only until the page is closed. */
   persistent: boolean;
+  /** true when saves that are started together are still written in the order they were started. */
+  keepsOrder: boolean;
   load(space: string): Promise<StoredRec[]>;
   save(space: string, recs: StoredRec[]): Promise<void>;
   clear(space: string): Promise<void>;
