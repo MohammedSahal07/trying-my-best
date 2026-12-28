@@ -15,7 +15,7 @@ The app's libraries are listed in `package.json`. Each keeps its own licence, fo
 
 The app shows the name of every photographer under Account > About this app > Photo credits. Keep that page: the licences require it. Every photo was cropped, made smaller and evened out in light, and small maker marks were removed. Amazon Berkeley Objects was made by Matthieu Guillaumin (Amazon.com), Thomas Dideriksen (Amazon.com), Kenan Deng (Amazon.com), Himanshu Arora (Amazon.com), Jasmine Collins (UC Berkeley) and Jitendra Malik (UC Berkeley).
 
-The app icon was drawn for this app. Home-cooked dishes in `data/dishes.mjs` were worked out for this app and are estimates.
+The two pictures of the home screen (`assets/home`) were supplied by the owner of this app. They are not covered by the licences above. The app icon was drawn for this app. Home-cooked dishes in `data/dishes.mjs` were worked out for this app and are estimates.
 
 ## MIT licence
 

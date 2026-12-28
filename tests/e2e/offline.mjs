@@ -113,6 +113,10 @@ try {
   await h.id('opening').waitFor();
   check('opening the app again, without internet, plays the opening', true);
   await h.id('opening').waitFor({ state: 'detached' });
+  check(
+    'both pictures are there',
+    (await h.homePictures()).every((w) => w === 1672)
+  );
   await h.tap('home-wellness');
   check('and the home screen works', await h.see('Workout days'));
   await h.go('/deen/salah');

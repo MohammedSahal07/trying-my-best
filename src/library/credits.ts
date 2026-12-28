@@ -23,6 +23,7 @@ export const CREDITS: { title: string; body: string; url?: string; page?: '/acco
     body: 'Real photos shared by Flickr photographers under the Creative Commons Attribution 2.0 licence, found through Open Images, and product photos by Amazon.com from the Amazon Berkeley Objects collection under the Creative Commons Attribution 4.0 licence. The photos were cropped, made smaller and evened out in light, and small maker marks were removed. The photographers and Amazon have no link with this app.',
     page: '/account/photos',
   },
+  { title: 'Home screen pictures', body: 'Supplied by the owner of this app.' },
   { title: 'Icons', body: 'Phosphor Icons, MIT licence.', url: 'https://phosphoricons.com' },
   { title: 'Fonts', body: 'Readex Pro and Amiri, SIL Open Font License 1.1.' },
 ];

@@ -42,8 +42,20 @@ export function helpers(page) {
       }
       return null;
     });
+  /** The width of the two pictures of the home screen as they were loaded, 0 for one that is missing. */
+  const homePictures = async () => {
+    await page.waitForTimeout(600);
+    return page.evaluate(() =>
+      ['deen', 'wellness'].map((x) => {
+        const picture = document.querySelector(`[data-testid="picture-${x}"]`);
+        const seen = picture && getComputedStyle(picture.parentElement).opacity === '1';
+        return seen ? (picture.querySelector('img')?.naturalWidth ?? 0) : 0;
+      })
+    );
+  };
   return {
     id,
+    homePictures,
     button,
     tap: (x) => id(x).click(),
     press: (name, exact) => button(name, exact).click(),

@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import Svg, { Circle, G, Path } from 'react-native-svg';
-import { ICONS, LARGE_ICONS, type IconPath, type IconWeight } from './icon-data';
+import { ICONS, type IconPath, type IconWeight } from './icon-data';
 
 export type IconName = keyof typeof ICONS | 'beads';
 
@@ -30,15 +30,7 @@ function Beads({ size, color, soft }: { size: number; color: string; soft: boole
 
 export const Icon = memo(function Icon({ name, size = 22, color = '#000', weight = 'regular' }: Props) {
   if (name === 'beads') return <Beads size={size} color={color} soft={weight === 'duotone'} />;
-  return <Drawing paths={ICONS[name][weight]} size={size} color={color} />;
-});
-
-/** The two icons of the home screen. Their lines are finer, because they are shown very large. */
-export const LargeIcon = ({ name, size, color }: { name: keyof typeof LARGE_ICONS; size: number; color: string }) => (
-  <Drawing paths={LARGE_ICONS[name]} size={size} color={color} />
-);
-
-function Drawing({ paths, size, color }: { paths: IconPath[]; size: number; color: string }) {
+  const paths: IconPath[] = ICONS[name][weight];
   return (
     <Svg width={size} height={size} viewBox="0 0 256 256" fill={color} aria-hidden>
       <G>
@@ -48,4 +40,4 @@ function Drawing({ paths, size, color }: { paths: IconPath[]; size: number; colo
       </G>
     </Svg>
   );
-}
+});

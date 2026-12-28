@@ -35,7 +35,8 @@ A file that ends in `.web.ts(x)` replaces the file of the same name in browsers.
 
 ## How the app opens
 
-- `/` (`src/app/index.tsx`) is the home screen: My Deen and My Wellness, and nothing else. No numbers, charts, records or links to sections belong there, and it has no side menu or bottom bar because it sits outside `(tabs)`.
+- `/` (`src/app/index.tsx`) is the home screen: two large picture cards, My Deen and My Wellness, and nothing else. They are stacked when the window is higher than it is wide, otherwise side by side. No numbers, charts, records or links to sections belong there, and it has no side menu or bottom bar because it sits outside `(tabs)`.
+- The owner supplied the two pictures. `assets/home/*.webp` holds them at their full size (1672 x 941, WebP quality 86). To change one, replace the file, keep the subject on the right and the lower left calm for the title, and update its tiny `preview` in `src/features/home/pictures.ts`. The app saves both for offline use.
 - The opening animation (`src/features/home/Opening.tsx`) plays once for each launch and only on `/`. `src/features/home/launch.ts` remembers that it played: in the browser's session storage, so a refresh does not repeat it, and closing the app forgets it. A link or shortcut to another page opens that page directly.
 - With "reduce motion" the name stands still for a moment and nothing moves. A tap skips the opening.
 - The Home button in the bottom bar and the side menu uses `router.dismissTo('/')`, so the pages that were open are closed and Back then leaves the app.

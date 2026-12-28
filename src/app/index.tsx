@@ -17,15 +17,12 @@ import { isLaunch, launched } from '@/features/home/launch';
 import { Opening } from '@/features/home/Opening';
 import { useInset, useLayout } from '@/ui/layout';
 import { T } from '@/ui/T';
-import { hue } from '@/ui/theme';
 
 type Side = 'deen' | 'wellness';
-const GAP = 12;
-const LINE = 11;
 const HANDOVER = 170;
 const smooth = (duration: number) => ({ duration, easing: Easing.out(Easing.cubic), reduceMotion: ReduceMotion.System });
 
-/** The home screen: two halves of one long shape, My Deen and My Wellness, and nothing else. */
+/** The home screen: two large picture cards, My Deen and My Wellness, and nothing else. */
 export default function Home() {
   const router = useRouter();
   const still = useReducedMotion();
@@ -43,9 +40,9 @@ export default function Home() {
   useEffect(launched, []);
   useEffect(() => {
     if (!covered)
-      enter.set(opening ? withDelay(150, withTiming(1, smooth(600)), ReduceMotion.System) : withTiming(1, smooth(260)));
+      enter.set(opening ? withDelay(150, withTiming(1, smooth(800)), ReduceMotion.System) : withTiming(1, smooth(420)));
   }, [covered, enter, opening]);
-  // Both halves are complete again whenever this screen comes back.
+  // Both cards are complete again whenever this screen comes back.
   useFocusEffect(
     useCallback(() => {
       going.current = undefined;
@@ -63,31 +60,16 @@ export default function Home() {
 
   // Side by side when the window is wider than it is high, otherwise one above the other.
   const row = width > height;
-  const edge = Math.max(14, Math.min(48, Math.min(width, height) * 0.036));
-  const w = row ? (Math.min(1080, width - edge * 2) - GAP) / 2 : Math.min(520, width - edge * 2);
-  const h = Math.max(150, row ? Math.min(500, height - edge * 2) : Math.min(500, (height - edge * 2 - GAP) / 2));
-  const big = row ? Math.min(h / 2, w - 40) : Math.min(w / 2, h - 60);
-  const small = 30;
-  const icon = Math.max(56, Math.min(132, Math.min(w, h) * 0.31));
-  const corners = (first: boolean, less = 0): ViewStyle => {
-    const [b, s] = [big - less, small - less];
-    return {
-      borderTopLeftRadius: first ? b : s,
-      borderBottomRightRadius: first ? s : b,
-      borderTopRightRadius: first === row ? s : b,
-      borderBottomLeftRadius: first === row ? b : s,
-    };
+  const edge = Math.max(14, Math.min(40, Math.min(width, height) * 0.036));
+  const gap = Math.max(12, Math.min(20, edge * 0.7));
+  const w = row ? (Math.min(1600, width - edge * 2) - gap) / 2 : Math.min(900, width - edge * 2);
+  const h = Math.min(660, row ? Math.min(w, height - edge * 2) : (height - edge * 2 - gap) / 2);
+  const title = Math.max(28, Math.min(50, Math.min(w, h) * 0.089));
+  const card: ViewStyle = {
+    borderRadius: Math.max(26, Math.min(36, w * 0.07)),
+    paddingHorizontal: title * 0.7,
+    paddingVertical: title * 0.52,
   };
-
-  const look = (side: Side) => ({
-    size: icon,
-    hue: hue[side],
-    shape: corners(side === 'deen'),
-    inner: corners(side === 'deen', LINE),
-    style: { flex: 1 },
-    testID: `home-${side}`,
-  });
-  const box = row ? { flex: 1 } : { width: '100%' as const, flexGrow: 1, flexBasis: 150, maxHeight: 500 };
 
   return (
     <View style={styles.page}>
@@ -105,27 +87,30 @@ export default function Home() {
         <T heading={1} style={styles.unseen}>
           Trying My Best
         </T>
-        <View style={[styles.pair, row ? styles.sides : { flex: 1, maxWidth: 520 }]}>
-          <Half enter={enter} chosen={chosen} side={-1} row={row} style={box}>
+        <View
+          style={[styles.pair, { gap, maxWidth: row ? 1600 : 900, maxHeight: row ? w : 1340 }, row && { flexDirection: 'row' }]}>
+          <Place enter={enter} chosen={chosen} side={-1}>
             <Choice
-              {...look('deen')}
+              side="deen"
               label="My Deen"
-              icon="star-and-crescent"
-              move="tilt"
+              size={title}
+              enter={enter}
+              style={card}
               onPress={() => open('deen')}
               onFocus={show}
             />
-          </Half>
-          <Half enter={enter} chosen={chosen} side={1} row={row} style={box}>
+          </Place>
+          <Place enter={enter} chosen={chosen} side={1}>
             <Choice
-              {...look('wellness')}
+              side="wellness"
               label="My Wellness"
-              icon="heartbeat"
-              move="beat"
+              size={title}
+              enter={enter}
+              style={card}
               onPress={() => open('wellness')}
               onFocus={show}
             />
-          </Half>
+          </Place>
         </View>
       </ScrollView>
       {opening ? <Opening leaving={!covered} onLeave={show} /> : null}
@@ -133,42 +118,35 @@ export default function Home() {
   );
 }
 
-/** Moves one half: they part from the middle when the screen opens, and the other one steps back after a choice. */
-function Half({
+/** Moves one card: it rises when the screen opens, My Deen a moment earlier, and steps back when the other is chosen. */
+function Place({
   enter,
   chosen,
   side,
-  row,
-  style,
   children,
 }: {
   enter: SharedValue<number>;
   chosen: SharedValue<number>;
   side: -1 | 1;
-  row: boolean;
-  style: ViewStyle;
   children: React.ReactNode;
 }) {
   const motion = useAnimatedStyle(() => {
     const other = Math.max(0, -chosen.value * side);
-    const away = (1 - enter.value) * -22 * side;
+    const here = interpolate(enter.value, side < 0 ? [0, 0.8] : [0.2, 1], [0, 1], 'clamp');
     return {
-      opacity: enter.value * (1 - other),
-      transform: [
-        { translateX: row ? away : 0 },
-        { translateY: row ? 0 : away },
-        { scale: interpolate(other, [0, 1], [1, 0.96]) },
-      ],
+      opacity: here * (1 - other),
+      transform: [{ translateY: (1 - here) * 28 }, { scale: 1 - 0.04 * other }],
     };
   });
-  return <Animated.View style={[style, motion]}>{children}</Animated.View>;
+  return <Animated.View style={[styles.place, motion]}>{children}</Animated.View>;
 }
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#FFFFFF' },
   middle: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
-  pair: { width: '100%', gap: GAP, justifyContent: 'center' },
-  sides: { flexDirection: 'row', flexGrow: 1, flexBasis: 150, maxWidth: 1080, maxHeight: 500 },
+  // Fills the screen inside its margins. On a tiny window the cards keep their smallest size and the page scrolls.
+  pair: { width: '100%', flexGrow: 1, minHeight: 170 },
+  place: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minHeight: 150 },
   // Read out by screen readers. On screen, the opening shows the name.
   unseen: { position: 'absolute', top: 0, left: 0, width: 1, height: 1, overflow: 'hidden', color: 'transparent' },
 });

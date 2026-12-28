@@ -61,9 +61,13 @@ const run = async (device, part) => {
         await atHome('then the home screen, without the side menu or the bottom bar');
         const buttons = page.getByRole('button').locator('visible=true');
         equal('with two options and nothing else', await buttons.allInnerTexts(), ['My Deen', 'My Wellness']);
+        equal('each shows its picture, in full quality', await h.homePictures(), [1672, 1672]);
         equal('and no pictures of progress', await page.locator('[data-photo]:visible, [role=tablist]:visible').count(), 0);
         const boxes = await Promise.all(['home-deen', 'home-wellness'].map((x) => h.id(x).boundingBox()));
         check('both are large', Math.min(...boxes.flatMap((b) => [b.width, b.height])) >= 300, JSON.stringify(boxes));
+        const [deen, wellness] = boxes;
+        if (device === 'phone') check('one above the other', wellness.y > deen.y + deen.height && wellness.x === deen.x);
+        else check('side by side', wellness.x > deen.x + deen.width && wellness.y === deen.y);
 
         await page.reload();
         await atHome('refreshing the page does not repeat the opening');

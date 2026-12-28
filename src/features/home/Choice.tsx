@@ -1,99 +1,112 @@
-import { StyleSheet, View, type ViewStyle } from 'react-native';
+import { Image, StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated, {
   Easing,
-  interpolate,
   ReduceMotion,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
-  withSequence,
   withSpring,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
-import { LargeIcon } from '@/ui/Icon';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { T } from '@/ui/T';
 import { Tap } from '@/ui/Tap';
-import type { Hue } from '@/ui/theme';
+import { PICTURE_RATIO, PICTURES } from './pictures';
 
-const SPRING = { damping: 13, stiffness: 190, mass: 0.7, reduceMotion: ReduceMotion.System };
-const HOVER = { duration: 220, easing: Easing.out(Easing.quad), reduceMotion: ReduceMotion.System };
+const SPRING = { damping: 16, stiffness: 160, mass: 0.7, reduceMotion: ReduceMotion.System };
+const slow = (duration: number) => ({ duration, easing: Easing.out(Easing.cubic), reduceMotion: ReduceMotion.System });
 
-/** One of the two halves of the home screen. */
+/** One of the two large cards of the home screen: a picture with its title on top. */
 export function Choice({
+  side,
   label,
-  icon,
-  hue,
   size,
-  shape,
-  inner,
-  move,
+  enter,
   style,
   onPress,
   onFocus,
-  testID,
 }: {
+  side: keyof typeof PICTURES;
   label: string;
-  icon: 'star-and-crescent' | 'heartbeat';
-  hue: Hue;
-  /** Size of the icon. The label follows it. */
+  /** Size of the title. */
   size: number;
-  /** The rounding of the corners. */
-  shape: ViewStyle;
-  /** The same shape, a little smaller, for the fine line inside. */
-  inner: ViewStyle;
-  /** What the icon does when it is pressed: the moon tilts, the heart beats. */
-  move: 'tilt' | 'beat';
+  /** Goes from 0 to 1 while the card appears. The picture settles into its frame meanwhile. */
+  enter: SharedValue<number>;
   style?: ViewStyle;
   onPress: () => void;
   onFocus?: () => void;
-  testID: string;
 }) {
+  const still = useReducedMotion();
   const press = useSharedValue(0);
   const hover = useSharedValue(0);
-  const picture = useIconMotion(press, hover, move);
-  const line = useAnimatedStyle(() => ({ opacity: interpolate(hover.value, [0, 1], [0.16, 0.42]) }));
+  const loaded = useSharedValue(0);
+  // Pressing makes the card smaller and brings the picture closer, as if you lean in.
+  const zoom = useAnimatedStyle(() => ({
+    transform: [{ scale: still ? 1 : 1 + 0.07 * (1 - enter.value) + 0.03 * hover.value + 0.05 * press.value }],
+  }));
+  const appear = useAnimatedStyle(() => ({ opacity: loaded.value }));
+  const { source, preview } = PICTURES[side];
   return (
     <Tap
-      testID={testID}
+      testID={`home-${side}`}
       aria-label={label}
-      squeeze={0.965}
-      onPress={() => {
-        if (move === 'beat') press.set(withSequence(withSpring(1.5, SPRING), withSpring(0, SPRING)));
-        onPress();
-      }}
+      squeeze={0.97}
+      onPress={onPress}
       onPressIn={() => press.set(withSpring(1, SPRING))}
       onPressOut={() => press.set(withSpring(0, SPRING))}
-      onHoverIn={() => hover.set(withTiming(1, HOVER))}
-      onHoverOut={() => hover.set(withTiming(0, HOVER))}
+      onHoverIn={() => hover.set(withTiming(1, slow(500)))}
+      onHoverOut={() => hover.set(withTiming(0, slow(500)))}
       onFocus={onFocus}
-      style={[styles.choice, shape, { backgroundColor: hue.soft }, style]}>
-      <Animated.View pointerEvents="none" style={[styles.line, inner, { borderColor: hue.solid }, line]} />
-      <Animated.View style={picture}>
-        <LargeIcon name={icon} size={size} color={hue.deep} />
-      </Animated.View>
-      <View>
-        <T
-          v="title"
-          center
-          color={hue.deep}
-          style={{ fontSize: size * 0.32, lineHeight: size * 0.42, letterSpacing: -size * 0.008 }}>
-          {label}
-        </T>
+      style={[styles.card, style]}>
+      <View aria-hidden pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Animated.View style={[styles.picture, zoom]}>
+          <Image source={{ uri: preview }} resizeMode="cover" fadeDuration={0} style={styles.fill} />
+          <Animated.View style={[styles.fill, appear]}>
+            <Image
+              testID={`picture-${side}`}
+              source={source}
+              resizeMode="cover"
+              fadeDuration={0}
+              onLoad={() => loaded.set(withTiming(1, slow(220)))}
+              style={styles.fill}
+            />
+          </Animated.View>
+        </Animated.View>
+        <Shade id={`shade-${side}`} />
       </View>
+      <T v="title" color="#FFFFFF" style={{ fontSize: size, lineHeight: size * 1.25, letterSpacing: -size * 0.022 }}>
+        {label}
+      </T>
     </Tap>
   );
 }
 
-function useIconMotion(press: SharedValue<number>, hover: SharedValue<number>, move: 'tilt' | 'beat') {
-  return useAnimatedStyle(() => {
-    const lift = { translateY: -4 * hover.value };
-    return move === 'tilt'
-      ? { transform: [lift, { rotate: `${-14 * press.value}deg` }, { scale: 1 + 0.05 * press.value }] }
-      : { transform: [lift, { rotate: '0deg' }, { scale: 1 + 0.1 * press.value }] };
-  });
+/** Darkens the lower part of the picture, so the title can always be read. */
+function Shade({ id }: { id: string }) {
+  return (
+    <View style={styles.shade}>
+      <Svg width="100%" height="100%" preserveAspectRatio="none">
+        <Defs>
+          <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#0D0905" stopOpacity="0" />
+            <Stop offset="0.35" stopColor="#0D0905" stopOpacity="0.16" />
+            <Stop offset="0.7" stopColor="#0D0905" stopOpacity="0.54" />
+            <Stop offset="1" stopColor="#0D0905" stopOpacity="0.74" />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill={`url(#${id})`} />
+      </Svg>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-  choice: { alignItems: 'center', justifyContent: 'center', gap: 14 },
-  line: { position: 'absolute', top: 11, left: 11, right: 11, bottom: 11, borderWidth: 1.5 },
+  // `isolation` keeps the round corners in Safari while the picture moves.
+  card: { flex: 1, justifyContent: 'flex-end', overflow: 'hidden', isolation: 'isolate', backgroundColor: '#8A6F52' },
+  // As high as the card and held at the right, where the subject is. A very wide card crops the top and bottom instead.
+  picture: { position: 'absolute', top: 0, right: 0, height: '100%', minWidth: '100%', aspectRatio: PICTURE_RATIO },
+  fill: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+  // One pixel over the edges, so that rounding never leaves a light line there.
+  shade: { position: 'absolute', left: -1, right: -1, bottom: -1, height: '58%' },
 });

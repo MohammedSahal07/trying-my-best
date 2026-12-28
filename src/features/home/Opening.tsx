@@ -59,7 +59,7 @@ export function Opening({ leaving, onLeave }: { leaving: boolean; onLeave: () =>
     return () => clearTimeout(timer);
   }, [leave, leaving, still]);
 
-  // The words are gone before the two halves can be seen.
+  // The words are gone before the two cards can be seen.
   const cover = useAnimatedStyle(() => ({ opacity: interpolate(leave.value, [0.5, 1], [1, 0], 'clamp') }));
   const words = useAnimatedStyle(() => ({
     opacity: interpolate(leave.value, [0, 0.6], [1, 0], 'clamp'),
