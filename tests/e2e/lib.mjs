@@ -86,6 +86,63 @@ export function helpers(page) {
   };
 }
 
+/**
+ * Watches the change between the home screen and a section, frame by frame, while `action` runs.
+ * `empty` counts the frames that show neither a complete dashboard nor both photos behind it.
+ * `between` counts the frames in which the dashboard is half visible, `time` is how long anything moved.
+ */
+export async function handover(page, action, wait = 1100) {
+  await page.evaluate(() => {
+    const look = (el) => {
+      let opacity = el ? 1 : 0;
+      let y = 0;
+      for (let e = el; e && e !== document.body; e = e.parentElement) {
+        const s = getComputedStyle(e);
+        if (s.display === 'none' || s.visibility === 'hidden') return { opacity: 0, y: 0 };
+        opacity *= Number(s.opacity);
+        if (s.transform !== 'none') y += new DOMMatrix(s.transform).m42;
+      }
+      return { opacity, y };
+    };
+    const find = (id) => [...document.querySelectorAll(`[data-testid="${id}"]`)].at(-1);
+    const frames = (window.frames_ = []);
+    const run = (window.run_ = {});
+    const next = (t) => {
+      if (window.run_ !== run) return;
+      const dashboard = look(find('go-home'));
+      const photos = ['deen', 'wellness'].map((x) => {
+        const photo = find(`picture-${x}`);
+        // Two steps up is the frame that also holds the small preview, which stands in until the photo has loaded.
+        return {
+          ...look(photo?.parentElement.parentElement),
+          size: photo ? photo.getBoundingClientRect().width / photo.offsetWidth : 0,
+        };
+      });
+      frames.push({ t, dashboard, photos });
+      requestAnimationFrame(next);
+    };
+    requestAnimationFrame(next);
+  });
+  await action();
+  await page.waitForTimeout(wait);
+  return page.evaluate(() => {
+    window.run_ = null;
+    const all = window.frames_;
+    const key = (f) =>
+      [f.dashboard.opacity.toFixed(2), f.dashboard.y.toFixed(0), ...f.photos.map((p) => p.size.toFixed(2))].join();
+    const changes = all.filter((f, i) => i && key(f) !== key(all[i - 1]));
+    const range = (list) => Math.max(...list) - Math.min(...list);
+    return {
+      empty: all.filter((f) => f.dashboard.opacity < 0.98 && f.photos.some((p) => !(p.opacity > 0.98))).length,
+      between: all.filter((f) => f.dashboard.opacity > 0.02 && f.dashboard.opacity < 0.98).length,
+      time: changes.length ? Math.round(changes.at(-1).t - changes[0].t) : 0,
+      rise: Math.round(range(all.filter((f) => f.dashboard.opacity > 0.02).map((f) => f.dashboard.y))),
+      zoom: all.map((f) => f.photos.map((p) => p.size)).reduce((most, s) => s.map((v, i) => Math.max(v, most[i])), [0, 0]),
+      left: all.at(-1).dashboard.opacity,
+    };
+  });
+}
+
 /** Collects anything the browser complains about, so a silent crash fails the run. */
 export function watch(page, problems) {
   page.on('pageerror', (e) => problems.push(`crash: ${e.message.slice(0, 300)}`));

@@ -1,7 +1,8 @@
 import { useRouter, type Href } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
+import { useHandover } from '@/features/home/handover';
 import { IconButton } from './Button';
 import { Icon, type IconName } from './Icon';
 import { useInset, useLayout } from './layout';
@@ -49,6 +50,8 @@ export function Screen({
   const inset = useInset();
   const { wide, compact } = useLayout();
   const goBack = useGoBack(back ?? '/deen');
+  // A dashboard opened from the home screen already fades in as a whole.
+  const [fades] = useState(() => Platform.OS === 'web' && useHandover.getState().ready);
   const maxWidth = full ? 1120 : 720;
   const side = compact ? 18 : 32;
   return (
@@ -58,7 +61,7 @@ export function Screen({
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingTop: inset('top', wide ? 30 : 10), paddingBottom: 48, alignItems: 'center' }}>
         <Animated.View
-          entering={Platform.OS === 'web' ? FadeIn.duration(220).reduceMotion(ReduceMotion.System) : undefined}
+          entering={fades ? FadeIn.duration(220).reduceMotion(ReduceMotion.System) : undefined}
           style={{ width: '100%', maxWidth: maxWidth + side * 2, paddingHorizontal: side, gap: 26 }}>
           <View style={{ gap: back ? 6 : 0 }}>
             {back ? (

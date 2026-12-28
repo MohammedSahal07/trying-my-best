@@ -6,34 +6,33 @@ import Animated, {
   interpolate,
   ReduceMotion,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withDelay,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
 import { Choice } from '@/features/home/Choice';
+import { GUARD, useHandover, type Side } from '@/features/home/handover';
 import { isLaunch, launched } from '@/features/home/launch';
 import { Opening } from '@/features/home/Opening';
 import { useInset, useLayout } from '@/ui/layout';
 import { T } from '@/ui/T';
 
-type Side = 'deen' | 'wellness';
-const HANDOVER = 170;
 const smooth = (duration: number) => ({ duration, easing: Easing.out(Easing.cubic), reduceMotion: ReduceMotion.System });
 
 /** The home screen: two large picture cards, My Deen and My Wellness, and nothing else. */
 export default function Home() {
   const router = useRouter();
-  const still = useReducedMotion();
   const inset = useInset();
   const { width, height } = useLayout();
   const [opening] = useState(isLaunch);
   const [covered, setCovered] = useState(opening);
-  const enter = useSharedValue(0);
-  // -1 when My Deen was chosen, 1 when My Wellness was.
-  const chosen = useSharedValue(0);
-  const going = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Set when this screen comes back from a section. The photo of that section is then still large and settles into its card.
+  const section = useHandover((h) => h.section);
+  const [away, setAway] = useState(section !== null);
+  const enter = useSharedValue(away ? 1 : 0);
+  const busy = useRef(away);
+  const [usable, setUsable] = useState(!away);
 
   const show = () => setCovered(false);
 
@@ -42,21 +41,37 @@ export default function Home() {
     if (!covered)
       enter.set(opening ? withDelay(150, withTiming(1, smooth(800)), ReduceMotion.System) : withTiming(1, smooth(420)));
   }, [covered, enter, opening]);
-  // Both cards are complete again whenever this screen comes back.
   useFocusEffect(
     useCallback(() => {
-      going.current = undefined;
-      chosen.set(withTiming(0, smooth(300)));
-      return () => clearTimeout(going.current);
-    }, [chosen])
+      // Waits until the photo is drawn behind the dashboard, so that it moves instead of jumping.
+      const cancel = afterDrawing(() => setAway(false));
+      const timer = setTimeout(
+        () => {
+          busy.current = false;
+          setUsable(true);
+        },
+        useHandover.getState().section ? GUARD.home : 0
+      );
+      useHandover.setState({ ready: false });
+      return () => {
+        cancel();
+        clearTimeout(timer);
+        busy.current = true;
+        setAway(true);
+        setUsable(false);
+      };
+    }, [])
   );
 
   const open = (side: Side) => {
-    if (going.current) return; // A double tap opens it once.
-    const go = () => router.push(`/${side}`);
-    chosen.set(withTiming(side === 'deen' ? -1 : 1, smooth(HANDOVER)));
-    going.current = setTimeout(go, still ? 0 : HANDOVER);
+    if (busy.current) return; // A second tap changes nothing.
+    busy.current = true;
+    useHandover.setState({ section: side, swiped: false });
+    setAway(true);
+    // The photo starts to move first and keeps moving while the dashboard is being built.
+    afterDrawing(() => router.push(`/${side}`));
   };
+  const stateOf = (side: Side) => (!away ? 'rest' : side === section ? 'open' : 'behind');
 
   // Side by side when the window is wider than it is high, otherwise one above the other.
   const row = width > height;
@@ -88,10 +103,16 @@ export default function Home() {
           Trying My Best
         </T>
         <View
-          style={[styles.pair, { gap, maxWidth: row ? 1600 : 900, maxHeight: row ? w : 1340 }, row && { flexDirection: 'row' }]}>
-          <Place enter={enter} chosen={chosen} side={-1}>
+          style={[
+            styles.pair,
+            { pointerEvents: usable ? 'auto' : 'none' },
+            { gap, maxWidth: row ? 1600 : 900, maxHeight: row ? w : 1340 },
+            row && { flexDirection: 'row' },
+          ]}>
+          <Place enter={enter} first>
             <Choice
               side="deen"
+              state={stateOf('deen')}
               label="My Deen"
               size={title}
               enter={enter}
@@ -100,9 +121,10 @@ export default function Home() {
               onFocus={show}
             />
           </Place>
-          <Place enter={enter} chosen={chosen} side={1}>
+          <Place enter={enter}>
             <Choice
               side="wellness"
+              state={stateOf('wellness')}
               label="My Wellness"
               size={title}
               enter={enter}
@@ -118,25 +140,19 @@ export default function Home() {
   );
 }
 
-/** Moves one card: it rises when the screen opens, My Deen a moment earlier, and steps back when the other is chosen. */
-function Place({
-  enter,
-  chosen,
-  side,
-  children,
-}: {
-  enter: SharedValue<number>;
-  chosen: SharedValue<number>;
-  side: -1 | 1;
-  children: React.ReactNode;
-}) {
+/** Runs something once the current state is visible on the screen. Returns a function that cancels it. */
+function afterDrawing(run: () => void) {
+  let frame = requestAnimationFrame(() => {
+    frame = requestAnimationFrame(run);
+  });
+  return () => cancelAnimationFrame(frame);
+}
+
+/** A card rises when the app opens, My Deen a moment earlier than My Wellness. */
+function Place({ enter, first, children }: { enter: SharedValue<number>; first?: boolean; children: React.ReactNode }) {
   const motion = useAnimatedStyle(() => {
-    const other = Math.max(0, -chosen.value * side);
-    const here = interpolate(enter.value, side < 0 ? [0, 0.8] : [0.2, 1], [0, 1], 'clamp');
-    return {
-      opacity: here * (1 - other),
-      transform: [{ translateY: (1 - here) * 28 }, { scale: 1 - 0.04 * other }],
-    };
+    const here = interpolate(enter.value, first ? [0, 0.8] : [0.2, 1], [0, 1], 'clamp');
+    return { opacity: here, transform: [{ translateY: (1 - here) * 28 }] };
   });
   return <Animated.View style={[styles.place, motion]}>{children}</Animated.View>;
 }

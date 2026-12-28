@@ -39,6 +39,11 @@ A file that ends in `.web.ts(x)` replaces the file of the same name in browsers.
 - The owner supplied the two pictures. `assets/home/*.webp` holds them at their full size (1672 x 941, WebP quality 86). To change one, replace the file, keep the subject on the right and the lower left calm for the title, and update its tiny `preview` in `src/features/home/pictures.ts`. The app saves both for offline use.
 - The opening animation (`src/features/home/Opening.tsx`) plays once for each launch and only on `/`. `src/features/home/launch.ts` remembers that it played: in the browser's session storage, so a refresh does not repeat it, and closing the app forgets it. A link or shortcut to another page opens that page directly.
 - With "reduce motion" the name stands still for a moment and nothing moves. A tap skips the opening.
+- The change between the home screen and a section is one movement of about half a second, both ways. All its times and curves are in `src/features/home/handover.ts`. The chosen photo comes closer (`Choice.tsx`) while the dashboard fades in and rises over it (`src/app/_layout.tsx`). Three things keep it free of empty frames:
+  - The root navigator is the JavaScript stack (`expo-router/js-stack`), and `detachPreviousScreen: false` keeps the home screen drawn behind a section. The native stack has no animation in browsers.
+  - `asyncRoutes` is off for the web in `app.config.ts`. With separate files for each page, the first visit to a section is blank for 0.3 seconds.
+  - A page fades in by itself (`Screen.tsx`) only once its section is open, never during this movement.
+- The screen that appears ignores taps for a moment (`GUARD`), so a double tap never opens something you could not see yet. After an edge swipe the phone has already shown the change, so nothing moves again (`swiped`). With "reduce motion" there is only a quick fade.
 - The Home button in the bottom bar and the side menu uses `router.dismissTo('/')`, so the pages that were open are closed and Back then leaves the app.
 
 ## How photos work

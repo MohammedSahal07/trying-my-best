@@ -1,17 +1,17 @@
-import { usePathname, useRouter, type Href } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useData } from '@/data/store';
 import { useSync } from '@/data/sync';
+import { sectionOf, type Side } from '@/features/home/handover';
 import { Icon, type IconName } from '@/ui/Icon';
 import { useInset } from '@/ui/layout';
 import { T } from '@/ui/T';
 import { Tap } from '@/ui/Tap';
 import { color, radius, SLIDE } from '@/ui/theme';
 
-type Section = 'deen' | 'wellness';
-const SECTIONS: { id: Section; label: string; icon: IconName; links: { href: string; label: string; icon: IconName }[] }[] = [
+const SECTIONS: { id: Side; label: string; icon: IconName; links: { href: string; label: string; icon: IconName }[] }[] = [
   {
     id: 'deen',
     label: 'My Deen',
@@ -36,9 +36,6 @@ const SECTIONS: { id: Section; label: string; icon: IconName; links: { href: str
   },
 ];
 
-const currentSection = (path: string): Section | null =>
-  path.startsWith('/wellness') ? 'wellness' : path.startsWith('/deen') ? 'deen' : null;
-
 /** Says where records are kept right now. Uses only what the app really knows. */
 export function useSaveState(): { text: string; icon: IconName } {
   const { configured, signedIn, phase } = useSync();
@@ -51,13 +48,12 @@ export function useSaveState(): { text: string; icon: IconName } {
   return { text: 'Synced', icon: 'cloud-check' };
 }
 
-type BarProps = { onSection: (s: Section) => void; onHome: () => void };
+type BarProps = { path: string; onSection: (s: Side) => void; onHome: () => void };
 
 /** Phones: home and the two main sections at the bottom of the screen. */
-export function BottomBar({ onSection, onHome }: BarProps) {
+export function BottomBar({ path, onSection, onHome }: BarProps) {
   const inset = useInset();
-  const path = usePathname();
-  const active = currentSection(path);
+  const active = sectionOf(path);
   const [width, setWidth] = useState(0);
   const half = (width - 8) / 2;
   const x = useSharedValue(0);
@@ -104,10 +100,9 @@ export function BottomBar({ onSection, onHome }: BarProps) {
 }
 
 /** Computers and tablets: a side menu with both sections and everything inside them. */
-export function SideBar({ onSection, onHome }: BarProps) {
-  const path = usePathname();
+export function SideBar({ path, onSection, onHome }: BarProps) {
   const router = useRouter();
-  const active = currentSection(path);
+  const active = sectionOf(path);
   const save = useSaveState();
   return (
     <View style={styles.side} role="navigation" aria-label="Main">

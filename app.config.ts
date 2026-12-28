@@ -39,7 +39,8 @@ const config: ExpoConfig = {
   },
   web: { bundler: 'metro', output: 'single', favicon: './assets/favicon.png' },
   plugins: [
-    'expo-router',
+    // The whole website loads together, so that no page is blank for a moment when it is opened for the first time.
+    ['expo-router', { asyncRoutes: { web: false } }],
     'expo-sqlite',
     'expo-font',
     'expo-sharing',

@@ -3,7 +3,7 @@
  *   APP_URL=http://localhost:8080 node tests/e2e/flows.mjs [phone|desktop]
  * Both halves of the app run at the same time, each in its own clean browser profile.
  */
-import { base, chromium, finish, result, helpers, SIZES, watch } from './lib.mjs';
+import { base, chromium, finish, handover, result, helpers, SIZES, watch } from './lib.mjs';
 import { seedPage } from './seed.mjs';
 
 const browser = await chromium.launch();
@@ -167,6 +167,135 @@ const run = async (device, part) => {
         check('a tap skips the opening', Date.now() - start < 1200, `${Date.now() - start} ms`);
         check('without choosing anything', second.url() === `${base}/`, second.url());
         await quick.close();
+      },
+    ],
+
+    [
+      'Moving between the home screen and a section',
+      async () => {
+        const path = () => page.url().replace(base, '');
+        const change = (action) => handover(page, action);
+        const middle = async (x) => {
+          const b = await h.id(x).boundingBox();
+          return [b.x + b.width / 2, b.y + b.height / 2];
+        };
+        const smooth = (name, s) =>
+          check(name, s.empty === 0 && s.between >= 4 && s.rise >= 8 && s.time >= 300 && s.time <= 900, JSON.stringify(s));
+        const ready = async (p) => {
+          await p.goto(`${base}/`);
+          await p.locator('[data-testid="home-deen"]').waitFor({ state: 'attached', timeout: 25_000 });
+          await p.locator('[data-testid="opening"]').waitFor({ state: 'detached' });
+          await p.waitForTimeout(1000);
+        };
+        await ready(page);
+        const spots = { deen: await middle('home-deen'), wellness: await middle('home-wellness') };
+
+        for (const [i, side, title] of [
+          [0, 'deen', 'My Deen'],
+          [1, 'wellness', 'My Wellness'],
+        ]) {
+          const there = await change(() => tap(`home-${side}`));
+          smooth(`${title} rises over its photo, without an empty moment`, there);
+          check(
+            'its photo comes closer, the other one does not',
+            there.zoom[i] > 1.08 && there.zoom[1 - i] < 1.05,
+            `${there.zoom}`
+          );
+          equal('the dashboard is complete', [await h.title(), path(), there.left], [title, `/${side}`, 1]);
+          const back = await change(() => tap('go-home'));
+          smooth('going home is just as smooth', back);
+          equal('and ends on the home screen', [path(), back.left], ['/', 0]);
+        }
+
+        await page.mouse.dblclick(...spots.deen);
+        equal('a double tap opens the section', await h.opened('My Deen'), 'My Deen');
+        await settle(700);
+        smooth('the browser’s back button moves the same way', await change(() => page.goBack()));
+        equal('and one step back is enough', path(), '/');
+        smooth('its forward button too', await change(() => page.goForward()));
+        equal('which opens the section again', [await h.title(), path()], ['My Deen', '/deen']);
+
+        const home = await middle('go-home');
+        for (const wait of [0, 60, 180]) {
+          if (path() === '/') await tap('home-deen');
+          await h.opened('My Deen');
+          await settle(700);
+          await page.mouse.click(...home);
+          await page.waitForTimeout(wait);
+          await page.mouse.click(...home);
+          await settle(900);
+          equal(`tapping Home twice, ${wait} ms apart, only goes home`, [path(), await h.title()], ['/', null]);
+        }
+
+        for (const wait of [0, 50, 120]) {
+          for (const x of ['wellness', 'deen', 'wellness']) {
+            await page.mouse.click(...spots[x]);
+            await page.waitForTimeout(wait);
+          }
+          await settle(1000);
+          equal(`tapping both cards, ${wait} ms apart, opens the first`, [await h.title(), path()], ['My Wellness', '/wellness']);
+          await tap('go-home');
+          await settle(900);
+        }
+        await tap('home-wellness');
+        await h.opened('My Wellness');
+        await settle(500);
+        await tap('go-home');
+        await page.waitForTimeout(450);
+        await page.mouse.click(...spots.deen);
+        equal('a card can be tapped as soon as the home screen is back', await h.opened('My Deen'), 'My Deen');
+        await settle(700);
+        equal('and the right section stays', [await h.title(), path()], ['My Deen', '/deen']);
+        await tap('go-home');
+        await settle(700);
+
+        await tap('home-deen');
+        await page.waitForURL('**/deen');
+        await page.waitForTimeout(120);
+        await page.goBack();
+        await settle(900);
+        equal('going back halfway returns home', [path(), await h.title(), await h.homePictures()], ['/', null, [1672, 1672]]);
+        for (let i = 0; i < 6; i++) {
+          await page.mouse.click(...spots[i % 2 ? 'deen' : 'wellness']);
+          await page.waitForTimeout(90 + i * 45);
+          await page.goBack().catch(() => {});
+          await page.waitForTimeout(60);
+          if (page.url() === 'about:blank') await go('/');
+        }
+        await settle(900);
+        if (path() !== '/') await tap('go-home');
+        await settle(900);
+        await tap('home-wellness');
+        equal('many taps in a row do not break anything', await h.opened('My Wellness'), 'My Wellness');
+        await settle(700);
+
+        // An edge swipe on a phone: the browser says that it has already shown the change itself.
+        await page.evaluate(() => Object.defineProperty(PopStateEvent.prototype, 'hasUAVisualTransition', { get: () => true }));
+        const swipe = await change(() => page.goBack());
+        equal('after a swipe nothing moves a second time', [swipe.between, swipe.empty, swipe.left, path()], [0, 0, 0, '/']);
+        smooth('and the next tap is smooth again', await change(() => tap('home-deen')));
+
+        await go('/wellness');
+        await settle(500);
+        smooth('Home is as smooth from a page that was opened by a link', await change(() => tap('go-home')));
+
+        const calm = await browser.newContext({ viewport: SIZES[device], reducedMotion: 'reduce', serviceWorkers: 'block' });
+        const still = await calm.newPage();
+        watch(still, problems);
+        const s = helpers(still);
+        await ready(still);
+        for (const [name, id] of [
+          ['with less motion a section only fades in', 'home-wellness'],
+          ['and out', 'go-home'],
+        ]) {
+          const quick = await handover(still, () => s.tap(id));
+          check(
+            name,
+            quick.empty === 0 && quick.between > 0 && quick.rise === 0 && Math.max(...quick.zoom) < 1.001 && quick.time < 300,
+            JSON.stringify(quick)
+          );
+        }
+        await calm.close();
       },
     ],
 
