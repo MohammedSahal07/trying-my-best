@@ -87,7 +87,7 @@ export default function Home() {
     style: { flex: 1 },
     testID: `home-${side}`,
   });
-  const box = row ? { flex: 1, height: h } : { width: '100%' as const, flexGrow: 1, flexBasis: 150, maxHeight: 500 };
+  const box = row ? { flex: 1 } : { width: '100%' as const, flexGrow: 1, flexBasis: 150, maxHeight: 500 };
 
   return (
     <View style={styles.page}>
@@ -105,7 +105,7 @@ export default function Home() {
         <T heading={1} style={styles.unseen}>
           Trying My Best
         </T>
-        <View style={[styles.pair, row ? { flexDirection: 'row', maxWidth: 1080 } : { flex: 1, maxWidth: 520 }]}>
+        <View style={[styles.pair, row ? styles.sides : { flex: 1, maxWidth: 520 }]}>
           <Half enter={enter} chosen={chosen} side={-1} row={row} style={box}>
             <Choice
               {...look('deen')}
@@ -168,6 +168,7 @@ const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#FFFFFF' },
   middle: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
   pair: { width: '100%', gap: GAP, justifyContent: 'center' },
+  sides: { flexDirection: 'row', flexGrow: 1, flexBasis: 150, maxWidth: 1080, maxHeight: 500 },
   // Read out by screen readers. On screen, the opening shows the name.
   unseen: { position: 'absolute', top: 0, left: 0, width: 1, height: 1, overflow: 'hidden', color: 'transparent' },
 });
